@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+data/attendance.db
+data/attendance.db-*
+data/faces/
+data/unknown/
+data/library/
+data/headless_profile*/
+data/ui_*.png
+*.log

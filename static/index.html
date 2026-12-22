@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Violet Attend</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <svg class="svg-defs" aria-hidden="true">
+    <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+    <symbol id="icon-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="icon-camera" viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></symbol>
+    <symbol id="icon-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></symbol>
+    <symbol id="icon-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.5 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6h.08A1.65 1.65 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.12.6.64 1.03 1.25 1.03H21a2 2 0 1 1 0 4h-.09A1.65 1.65 0 0 0 19.4 15z"/></symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="icon-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+    <symbol id="icon-trash" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6m3 0V4h8v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></symbol>
+    <symbol id="icon-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></symbol>
+  </svg>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark"><span></span><span></span><span></span></div>
+        <div><strong>Violet</strong><small>ATTEND</small></div>
+      </div>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-route="dashboard"><svg><use href="#icon-grid"/></svg><span>Dashboard</span></button>
+        <button class="nav-item" data-route="students"><svg><use href="#icon-users"/></svg><span>Groups & people</span></button>
+        <button class="nav-item" data-route="attendance"><svg><use href="#icon-camera"/></svg><span>Live attendance</span></button>
+        <button class="nav-item" data-route="records"><svg><use href="#icon-file"/></svg><span>Records</span></button>
+        <button class="nav-item" data-route="settings"><svg><use href="#icon-settings"/></svg><span>Settings</span></button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="system-chip"><span id="system-dot"></span><div><strong id="system-label">Checking system</strong><small id="system-detail">Face engine</small></div></div>
+        <p>Local processing<br>Version 1.0</p>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobile-menu" aria-label="Open navigation"><span></span><span></span><span></span></button>
+        <div class="topbar-title"><span id="page-eyebrow">OVERVIEW</span><strong id="page-title">Dashboard</strong></div>
+        <div class="topbar-meta"><span id="current-date"></span><div class="operator-avatar">VA</div></div>
+      </header>
+
+      <section class="page active" id="page-dashboard">
+        <div class="hero-panel">
+          <div>
+            <span class="eyebrow">SMART ATTENDANCE</span>
+            <h1>Recognition that keeps<br>every group moving.</h1>
+            <p>Register people into reusable groups, run attendance from any source, and keep every session organized on this device.</p>
+            <div class="hero-actions">
+              <button class="btn primary" data-route="attendance">Start attendance<svg><use href="#icon-arrow"/></svg></button>
+              <button class="btn secondary" id="dashboard-add-student"><svg><use href="#icon-plus"/></svg>Add person</button>
+            </div>
+          </div>
+          <div class="hero-visual" aria-hidden="true">
+            <div class="scan-ring ring-one"></div><div class="scan-ring ring-two"></div><div class="scan-ring ring-three"></div>
+            <div class="face-frame"><i></i><i></i><i></i><i></i><div class="face-shape"><span></span></div></div>
+            <div class="scan-line"></div>
+            <div class="visual-tag tag-top">LOCAL ENGINE</div><div class="visual-tag tag-bottom">MULTI-FRAME CHECK</div>
+          </div>
+        </div>
+
+        <div class="stat-grid">
+          <article class="stat-card"><span class="stat-label">Registered people</span><strong id="stat-students">0</strong><small>Across all groups</small></article>
+          <article class="stat-card"><span class="stat-label">Sessions today</span><strong id="stat-sessions">0</strong><small>Scheduled and completed</small></article>
+          <article class="stat-card accent"><span class="stat-label">Recognized today</span><strong id="stat-recognized">0</strong><small>Unique attendance records</small></article>
+        </div>
+
+        <div class="content-grid dashboard-lower">
+          <article class="panel span-two">
+            <div class="panel-head"><div><span class="eyebrow">ACTIVITY</span><h2>Recent sessions</h2></div><button class="text-button" data-route="records">View all<svg><use href="#icon-arrow"/></svg></button></div>
+            <div class="table-wrap"><table><thead><tr><th>Session</th><th>Date</th><th>Status</th><th>Attendance</th></tr></thead><tbody id="recent-sessions-body"></tbody></table></div>
+          </article>
+          <article class="panel readiness-panel">
+            <div class="panel-head"><div><span class="eyebrow">SYSTEM</span><h2>Recognition readiness</h2></div></div>
+            <div class="readiness-score"><div class="score-ring"><span id="readiness-score">0</span><small>%</small></div><div><strong id="readiness-title">Checking setup</strong><p id="readiness-copy">Reviewing local models and enrollment data.</p></div></div>
+            <div class="check-list"><div><span class="check-dot" id="check-model"></span>Face models</div><div><span class="check-dot" id="check-students"></span>People gallery</div><div><span class="check-dot active"></span>Local database</div></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="page" id="page-students">
+        <div class="page-heading"><div><span class="eyebrow">GROUP DIRECTORY</span><h1>Groups & people</h1><p>Organize reusable face galleries for teams, organizations, events, or any other group.</p></div><div class="heading-actions"><button class="btn secondary" id="add-group"><svg><use href="#icon-plus"/></svg>New group</button><button class="btn primary" id="add-student"><svg><use href="#icon-plus"/></svg>Add person</button></div></div>
+        <div class="group-grid" id="groups-grid"></div>
+        <article class="panel" id="group-members-panel">
+          <div class="panel-head"><div><span class="eyebrow">SELECTED GROUP</span><h2 id="selected-group-name">Choose a group</h2><p id="selected-group-description">Open a group folder to view its registered people.</p></div><button class="icon-button hidden" id="delete-group" aria-label="Delete group"><svg><use href="#icon-trash"/></svg></button></div>
+          <div class="toolbar"><label class="search-box"><svg><use href="#icon-search"/></svg><input id="student-search" type="search" placeholder="Search by name or member ID"></label><span class="toolbar-count" id="student-count">0 people</span></div>
+          <div class="table-wrap"><table><thead><tr><th>Person</th><th>Member ID</th><th>Face templates</th><th>Added</th><th></th></tr></thead><tbody id="students-body"></tbody></table></div>
+          <div class="empty-state" id="students-empty"><div class="empty-icon"><svg><use href="#icon-users"/></svg></div><h3>No people in this group</h3><p>Run the guided five-pose capture to add the first person.</p><button class="btn secondary" id="empty-add-student">Add person</button></div>
+        </article>
+      </section>
+
+      <section class="page" id="page-attendance">
+        <div class="page-heading"><div><span class="eyebrow">MULTI-SOURCE RECOGNITION</span><h1>Live attendance</h1><p>Run a live camera session or simulate the same attendance pipeline with a video or photo.</p></div><div class="live-indicator" id="live-indicator"><span></span>Session idle</div></div>
+        <div class="attendance-layout">
+          <div class="camera-column">
+            <article class="panel session-setup" id="session-setup">
+              <div class="panel-head"><div><span class="eyebrow">STEP 01</span><h2>Select or create a session</h2></div></div>
+              <div class="session-row"><label class="field grow"><span>Existing session</span><select id="session-select"><option value="">Select a session</option></select></label><span class="or-divider">OR</span><button class="btn secondary" id="open-session-modal"><svg><use href="#icon-plus"/></svg>New session</button></div>
+              <div class="source-heading"><span class="eyebrow">STEP 02</span><h3>Choose attendance source</h3></div>
+              <div class="source-options" id="source-options">
+                <label class="source-card active"><input type="radio" name="attendance-source" value="camera" checked><svg><use href="#icon-camera"/></svg><span><strong>Live</strong><small>Real-time attendance from the camera</small></span></label>
+                <label class="source-card"><input type="radio" name="attendance-source" value="video"><svg><use href="#icon-file"/></svg><span><strong>Video</strong><small>Record, choose, or reuse a group video</small></span></label>
+                <label class="source-card"><input type="radio" name="attendance-source" value="photo"><svg><use href="#icon-users"/></svg><span><strong>Photo</strong><small>Take, choose, or reuse a group image</small></span></label>
+              </div>
+              <button class="btn primary full" id="prepare-camera" disabled>Start live camera<svg><use href="#icon-arrow"/></svg></button>
+            </article>
+            <article class="camera-stage hidden" id="camera-stage">
+              <div class="camera-surface">
+                <video id="attendance-video" playsinline muted></video>
+                <img id="attendance-image" class="hidden" alt="Selected attendance source">
+                <canvas id="attendance-overlay"></canvas>
+                <div class="camera-placeholder" id="camera-placeholder"><div class="camera-loader"></div><strong>Preparing the camera</strong><span>Allow camera access when your browser asks.</span></div>
+                <div class="camera-topbar"><span id="active-session-label">Session</span><span class="fps-label" id="fps-label">0 faces</span></div>
+                <div class="camera-footer"><span id="camera-status">Waiting for camera access</span><span>Frames are processed locally</span></div>
+              </div>
+              <canvas id="attendance-capture" class="capture-canvas"></canvas>
+              <input id="video-file-input" class="hidden" type="file" accept="video/mp4,video/webm,video/*">
+              <input id="photo-file-input" class="hidden" type="file" accept="image/jpeg,image/png,image/webp,image/*">
+              <div class="media-actions hidden" id="media-actions"></div>
+              <div class="camera-controls"><button class="btn danger" id="stop-attendance">End session</button><button class="btn secondary hidden" id="toggle-playback">Pause video</button><button class="btn secondary" id="reset-camera">Change session</button></div>
+            </article>
+          </div>
+          <aside class="panel attendance-feed">
+            <div class="panel-head"><div><span class="eyebrow">PRESENT</span><h2>Attendance feed</h2></div><span class="count-badge" id="live-count">0</span></div>
+            <div class="feed-list" id="attendance-feed"><div class="feed-empty"><div class="pulse-mark"></div><strong>Ready to recognize</strong><p>Confirmed people will appear here.</p></div></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="page" id="page-records">
+        <div class="page-heading"><div><span class="eyebrow">ATTENDANCE HISTORY</span><h1>Records</h1><p>Review sessions and export reliable attendance data.</p></div><button class="btn secondary" id="records-new-session"><svg><use href="#icon-plus"/></svg>New session</button></div>
+        <div class="records-layout">
+          <article class="panel sessions-panel">
+            <div class="panel-head"><div><span class="eyebrow">SESSIONS</span><h2>All sessions</h2></div></div>
+            <div class="session-list" id="records-session-list"></div>
+          </article>
+          <article class="panel record-detail">
+            <div class="panel-head"><div><span class="eyebrow">DETAIL</span><h2 id="record-title">Select a session</h2><p id="record-subtitle">Attendance records will appear here.</p></div><div class="record-actions"><a class="btn secondary small hidden" id="export-records" href="#"><svg><use href="#icon-download"/></svg>Export CSV</a><button class="icon-button hidden" id="delete-session" aria-label="Delete attendance session"><svg><use href="#icon-trash"/></svg></button></div></div>
+            <div class="table-wrap"><table><thead><tr><th>Person</th><th>Member ID</th><th>First seen</th><th>Score</th></tr></thead><tbody id="records-body"></tbody></table></div>
+            <div class="empty-state compact" id="records-empty"><h3>No session selected</h3><p>Choose a session from the left to inspect its attendance.</p></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="page" id="page-settings">
+        <div class="page-heading"><div><span class="eyebrow">CONFIGURATION</span><h1>Settings</h1><p>Fine-tune recognition safeguards for your environment.</p></div></div>
+        <div class="settings-grid">
+          <form class="panel settings-form" id="settings-form">
+            <div class="panel-head"><div><span class="eyebrow">RECOGNITION</span><h2>Matching policy</h2></div></div>
+            <label class="range-field"><div><span>Recognition threshold</span><output id="threshold-output">0.42</output></div><input id="recognition-threshold" name="recognition_threshold" type="range" min="0.25" max="0.75" step="0.01"><small>Higher values reduce false acceptance but may reject more valid faces.</small></label>
+            <label class="range-field"><div><span>Minimum match margin</span><output id="margin-output">0.04</output></div><input id="recognition-margin" name="recognition_margin" type="range" min="0" max="0.20" step="0.01"><small>Requires the best match to be clearly better than the second result.</small></label>
+            <label class="field"><span>Required frame confirmations</span><select id="required-confirmations" name="required_confirmations"><option value="2">2 frames</option><option value="3">3 frames</option><option value="4">4 frames</option><option value="5">5 frames</option></select></label>
+            <label class="field"><span>Confirmation window</span><select id="confirmation-window" name="confirmation_window_seconds"><option value="2">2 seconds</option><option value="3">3 seconds</option><option value="4">4 seconds</option><option value="5">5 seconds</option></select></label>
+            <button class="btn primary" type="submit">Save settings</button>
+          </form>
+          <article class="panel privacy-card">
+            <div class="privacy-icon"><svg><use href="#icon-shield"/></svg></div><span class="eyebrow">PRIVACY BY DESIGN</span><h2>Biometric data stays local.</h2><p>Face templates, captured enrollment images, and attendance records are stored on this computer. The application does not send camera frames to a cloud service.</p>
+            <div class="privacy-points"><div><svg><use href="#icon-check"/></svg>Local model inference</div><div><svg><use href="#icon-check"/></svg>Explicit enrollment consent</div><div><svg><use href="#icon-check"/></svg>Removable person profiles</div></div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="group-modal" aria-hidden="true">
+    <div class="modal compact-modal" role="dialog" aria-modal="true" aria-labelledby="group-modal-title">
+      <button class="modal-close" data-close="group-modal" aria-label="Close"><svg><use href="#icon-x"/></svg></button>
+      <span class="eyebrow">NEW GROUP</span><h2 id="group-modal-title">Create a group folder</h2><p>A group keeps its people, saved media, and attendance sessions together.</p>
+      <form id="group-form">
+        <label class="field"><span>Group name</span><input name="name" required placeholder="e.g. Event Staff"></label>
+        <label class="field"><span>Description <small>Optional</small></span><input name="description" placeholder="What this group is used for"></label>
+        <div class="form-error" id="group-form-error"></div>
+        <button class="btn primary full" type="submit">Create group</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="enrollment-modal" aria-hidden="true">
+    <div class="modal enrollment-modal" role="dialog" aria-modal="true" aria-labelledby="enrollment-title">
+      <button class="modal-close" data-close="enrollment-modal" aria-label="Close"><svg><use href="#icon-x"/></svg></button>
+      <div class="modal-progress"><span class="progress-step active" data-progress="details"><i>1</i>Details</span><b></b><span class="progress-step" data-progress="capture"><i>2</i>Face capture</span><b></b><span class="progress-step" data-progress="complete"><i>3</i>Complete</span></div>
+      <div class="enrollment-view active" id="enrollment-details">
+        <span class="eyebrow">GUIDED ENROLLMENT</span><h2 id="enrollment-title">Create a person profile</h2><p>Choose a group and enter the person's details before collecting five secure face templates.</p>
+        <form id="enrollment-form">
+          <label class="field"><span>Group</span><select name="group_id" id="enrollment-group" required><option value="">Select a group</option></select></label>
+          <div class="form-grid"><label class="field"><span>First name</span><input name="first_name" required autocomplete="given-name" placeholder="First name"></label><label class="field"><span>Last name</span><input name="last_name" required autocomplete="family-name" placeholder="Last name"></label></div>
+          <label class="field"><span>Member ID</span><input name="student_number" required autocomplete="off" placeholder="e.g. MEMBER-001"></label>
+          <label class="field"><span>Email <small>Optional</small></span><input name="email" type="email" autocomplete="email" placeholder="person@example.com"></label>
+          <label class="consent-box"><input name="consent" type="checkbox" required><span><strong>Biometric processing consent</strong><small>I confirm that this person has agreed to local face-template storage for attendance purposes.</small></span></label>
+          <div class="form-error" id="enrollment-form-error"></div>
+          <button class="btn primary full" type="submit">Continue to face capture<svg><use href="#icon-arrow"/></svg></button>
+        </form>
+      </div>
+      <div class="enrollment-view" id="enrollment-capture-view">
+        <div class="capture-layout">
+          <div class="enrollment-camera">
+            <video id="enrollment-video" playsinline muted></video><canvas id="enrollment-overlay"></canvas><canvas id="enrollment-canvas" class="capture-canvas"></canvas>
+            <div class="pose-guide"><i></i><i></i><i></i><i></i><div class="guide-oval"></div><div class="direction-marker" id="direction-marker"></div></div>
+            <div class="enrollment-camera-status"><span class="status-pulse"></span><span id="enrollment-status">Allow camera access to begin</span></div>
+          </div>
+          <div class="capture-instructions">
+            <span class="eyebrow">FACE CAPTURE</span><h2 id="pose-title">Look straight ahead</h2><p id="pose-instruction">Keep your face centered in the guide and hold still.</p>
+            <div class="pose-list" id="pose-list">
+              <div class="pose-item active" data-pose="center"><span>01</span><strong>Center</strong><i></i></div>
+              <div class="pose-item" data-pose="left"><span>02</span><strong>Look left</strong><i></i></div>
+              <div class="pose-item" data-pose="right"><span>03</span><strong>Look right</strong><i></i></div>
+              <div class="pose-item" data-pose="up"><span>04</span><strong>Look up</strong><i></i></div>
+              <div class="pose-item" data-pose="down"><span>05</span><strong>Look down</strong><i></i></div>
+            </div>
+            <div class="quality-strip"><div><span>LIGHT</span><b id="quality-light"></b></div><div><span>SHARPNESS</span><b id="quality-sharp"></b></div></div>
+            <button class="btn primary full" id="begin-capture">Begin guided capture</button>
+            <button class="text-button centered" id="cancel-enrollment">Cancel enrollment</button>
+          </div>
+        </div>
+      </div>
+      <div class="enrollment-view enrollment-complete" id="enrollment-complete">
+        <div class="complete-mark"><svg><use href="#icon-check"/></svg></div><span class="eyebrow">ENROLLMENT COMPLETE</span><h2>Person ready for recognition</h2><p id="complete-copy">Five face templates were securely saved on this device.</p><button class="btn primary" data-close="enrollment-modal">Return to group</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="session-modal" aria-hidden="true">
+    <div class="modal compact-modal" role="dialog" aria-modal="true" aria-labelledby="session-modal-title">
+      <button class="modal-close" data-close="session-modal" aria-label="Close"><svg><use href="#icon-x"/></svg></button>
+      <span class="eyebrow">NEW SESSION</span><h2 id="session-modal-title">Create an attendance session</h2><p>Choose the group whose registered people should be recognized.</p>
+      <form id="session-form">
+        <label class="field"><span>Group</span><select name="group_id" id="session-group" required><option value="">Select a group</option></select></label>
+        <label class="field"><span>Session title</span><input name="title" required placeholder="Weekly attendance"></label>
+        <div class="form-grid"><label class="field"><span>Reference <small>Optional</small></span><input name="course_code" placeholder="Event or activity code"></label><label class="field"><span>Location <small>Optional</small></span><input name="room" placeholder="Meeting room or venue"></label></div>
+        <label class="field"><span>Date</span><input name="session_date" type="date" required></label>
+        <div class="form-error" id="session-form-error"></div>
+        <button class="btn primary full" type="submit">Create session</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="unknown-review-modal" aria-hidden="true">
+    <div class="modal review-modal" role="dialog" aria-modal="true" aria-labelledby="unknown-review-title">
+      <button class="modal-close" data-close="unknown-review-modal" aria-label="Close"><svg><use href="#icon-x"/></svg></button>
+      <span class="eyebrow">OPTIONAL REVIEW</span><h2 id="unknown-review-title">Review unknown identities</h2>
+      <p>Unknown faces never become attendance records automatically. Match, register, or ignore each temporary identity.</p>
+      <div class="unknown-review-list" id="unknown-review-list"></div>
+      <button class="btn secondary" data-close="unknown-review-modal">Finish later</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="unknown-register-modal" aria-hidden="true">
+    <div class="modal compact-modal" role="dialog" aria-modal="true" aria-labelledby="unknown-register-title">
+      <button class="modal-close" data-close="unknown-register-modal" aria-label="Close"><svg><use href="#icon-x"/></svg></button>
+      <span class="eyebrow">REGISTER FROM REVIEW</span><h2 id="unknown-register-title">Create a profile</h2>
+      <p>Registration is enabled only when at least three distinct, clear video frames were collected.</p>
+      <form id="unknown-register-form">
+        <input type="hidden" name="track_id">
+        <div class="form-grid"><label class="field"><span>First name</span><input name="first_name" required></label><label class="field"><span>Last name</span><input name="last_name" required></label></div>
+        <label class="field"><span>Member ID</span><input name="student_number" required></label>
+        <label class="field"><span>Email <small>Optional</small></span><input name="email" type="email"></label>
+        <label class="consent-box"><input name="consent" type="checkbox" required><span><strong>Biometric processing consent</strong><small>I confirm that this person agreed to local face-template storage.</small></span></label>
+        <label class="consent-box"><input name="mark_present" type="checkbox" checked><span><strong>Mark present in this session</strong><small>Otherwise, use the new profile only in future sessions.</small></span></label>
+        <div class="form-error" id="unknown-register-error"></div>
+        <button class="btn primary full" type="submit">Register profile</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>

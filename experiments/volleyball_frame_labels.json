@@ -1,0 +1,22 @@
+{
+  "69": {"expected": ["Gizem Örge"], "ignore": ["Daniele Santarelli"]},
+  "159": ["Gizem Örge", "Daniele Santarelli"],
+  "249": ["Gizem Örge", "Daniele Santarelli", "Defne Başyolcu"],
+  "294": {"expected": ["Daniele Santarelli", "Defne Başyolcu", "İlkin Aydın"], "ignore": ["Gizem Örge"]},
+  "339": ["Daniele Santarelli", "Defne Başyolcu", "İlkin Aydın"],
+  "384": {"expected": ["Defne Başyolcu", "İlkin Aydın", "Yaprak Erkek"], "ignore": ["Daniele Santarelli"]},
+  "429": {"expected": ["Defne Başyolcu", "İlkin Aydın", "Yaprak Erkek"], "ignore": ["Zehra Güneş"]},
+  "474": ["Defne Başyolcu", "İlkin Aydın", "Yaprak Erkek", "Zehra Güneş"],
+  "564": ["İlkin Aydın", "Yaprak Erkek", "Zehra Güneş", "Berka Buse Özden"],
+  "609": ["İlkin Aydın", "Yaprak Erkek", "Zehra Güneş", "Berka Buse Özden"],
+  "654": {"expected": ["Yaprak Erkek", "Zehra Güneş", "Berka Buse Özden"], "ignore": ["Deniz Uyanık"]},
+  "699": ["Yaprak Erkek", "Zehra Güneş", "Berka Buse Özden", "Deniz Uyanık"],
+  "744": {"expected": ["Zehra Güneş", "Berka Buse Özden", "Deniz Uyanık"], "ignore": ["Dilay Özdemir"]},
+  "789": {"expected": ["Berka Buse Özden", "Deniz Uyanık", "Dilay Özdemir"], "ignore": ["Zehra Güneş"]},
+  "834": ["Berka Buse Özden", "Deniz Uyanık", "Dilay Özdemir", "Elif Şahin"],
+  "879": ["Deniz Uyanık", "Dilay Özdemir", "Elif Şahin", "Eylül Akarçeşme Yatgın"],
+  "924": ["Dilay Özdemir", "Elif Şahin", "Eylül Akarçeşme Yatgın", "Sinead Jack Kısal"],
+  "1014": ["Eylül Akarçeşme Yatgın", "Sinead Jack Kısal", "Hande Baladın", "Saliha Şahin"],
+  "1059": {"expected": ["Sinead Jack Kısal", "Hande Baladın", "Saliha Şahin", "Melissa Vargas"], "ignore": ["Cansu Özbay"]},
+  "1149": ["Sinead Jack Kısal", "Hande Baladın", "Saliha Şahin", "Melissa Vargas", "Cansu Özbay"]
+}

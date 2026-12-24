@@ -104,6 +104,28 @@ class Database:
             value TEXT NOT NULL
         );
 
+        CREATE TABLE IF NOT EXISTS session_roster (
+            session_id INTEGER NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+            student_id INTEGER NOT NULL,
+            full_name TEXT NOT NULL,
+            first_seen_at TEXT NOT NULL DEFAULT '',
+            manual_status TEXT,
+            corrected_at TEXT NOT NULL DEFAULT '',
+            PRIMARY KEY(session_id, student_id)
+        );
+
+        CREATE VIEW IF NOT EXISTS present_roster AS
+            SELECT session_id, student_id
+            FROM session_roster
+            WHERE manual_status = 'present' OR (manual_status IS NULL AND first_seen_at <> '')
+            UNION
+            SELECT a.session_id, a.student_id
+            FROM attendance a
+            WHERE NOT EXISTS (
+                SELECT 1 FROM session_roster r
+                WHERE r.session_id = a.session_id AND r.student_id = a.student_id
+            );
+
         CREATE TABLE IF NOT EXISTS unknown_tracks (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             session_id INTEGER NOT NULL,
@@ -166,13 +188,20 @@ class Database:
                 "attendance",
                 {"media_timestamp": "REAL"},
             )
-            self._ensure_columns(connection, "sessions", {"group_id": "INTEGER"})
+            self._ensure_columns(
+                connection, "sessions",
+                {"group_id": "INTEGER", "roster_initialized": "INTEGER NOT NULL DEFAULT 0"},
+            )
             connection.execute(
                 "CREATE INDEX IF NOT EXISTS idx_students_group ON students(group_id)"
             )
             connection.execute(
                 "CREATE INDEX IF NOT EXISTS idx_sessions_group ON sessions(group_id)"
             )
+            for row in connection.execute(
+                "SELECT id FROM sessions WHERE group_id IS NOT NULL AND status <> 'scheduled' AND roster_initialized = 0"
+            ).fetchall():
+                self._initialize_roster(connection, row["id"])
             for key, value in DEFAULT_SETTINGS.items():
                 connection.execute(
                     "INSERT OR IGNORE INTO settings(key, value) VALUES (?, ?)",
@@ -201,7 +230,6 @@ class Database:
             "full_name": f"{row['first_name']} {row['last_name']}",
             "email": row["email"],
             "role": row["role"],
-            "jersey_number": row["jersey_number"],
             "enrollment_source": row["enrollment_source"],
             "group_id": row["group_id"],
             "group_name": row["group_name"] if "group_name" in row.keys() else "",
@@ -483,9 +511,9 @@ class Database:
             row = conn.execute(
                 """
                 SELECT se.*, COALESCE(g.name, '') AS group_name,
-                       COUNT(a.id) AS attendee_count
+                       COUNT(a.student_id) AS attendee_count
                 FROM sessions se
-                LEFT JOIN attendance a ON a.session_id = se.id
+                LEFT JOIN present_roster a ON a.session_id = se.id
                 LEFT JOIN groups g ON g.id = se.group_id
                 WHERE se.id = ?
                 GROUP BY se.id
@@ -504,9 +532,9 @@ class Database:
     def list_sessions(self, limit: int | None = None) -> list[dict[str, Any]]:
         query = """
             SELECT se.*, COALESCE(g.name, '') AS group_name,
-                   COUNT(a.id) AS attendee_count
+                   COUNT(a.student_id) AS attendee_count
             FROM sessions se
-            LEFT JOIN attendance a ON a.session_id = se.id
+            LEFT JOIN present_roster a ON a.session_id = se.id
             LEFT JOIN groups g ON g.id = se.group_id
             GROUP BY se.id
             ORDER BY se.session_date DESC, se.id DESC
@@ -524,6 +552,9 @@ class Database:
         now = datetime.now().astimezone().isoformat(timespec="seconds")
         field = "start_time" if status == "live" else "end_time"
         with self._lock, self._connect() as connection:
+            if status == "live" and self.get_session(session_id, connection=connection)["status"] == "completed":
+                raise ValueError("Create a new session to take attendance again")
+            self._initialize_roster(connection, session_id)
             cursor = connection.execute(
                 f"UPDATE sessions SET status = ?, {field} = ? WHERE id = ?",
                 (status, now, session_id),
@@ -531,6 +562,108 @@ class Database:
             if cursor.rowcount == 0:
                 raise ValueError("Session not found")
             return self.get_session(session_id, connection=connection)
+
+    @staticmethod
+    def _initialize_roster(connection: sqlite3.Connection, session_id: int) -> None:
+        updated = connection.execute(
+            """
+            UPDATE sessions SET roster_initialized = 1
+            WHERE id = ? AND roster_initialized = 0
+            """,
+            (session_id,),
+        )
+        if not updated.rowcount:
+            return
+        connection.execute(
+            """
+            INSERT OR IGNORE INTO session_roster(session_id, student_id, full_name, first_seen_at)
+            SELECT se.id, s.id, s.first_name || ' ' || s.last_name, COALESCE(a.first_seen_at, '')
+            FROM sessions se
+            JOIN students s
+            LEFT JOIN attendance a ON a.session_id = se.id AND a.student_id = s.id
+            WHERE se.id = ? AND ((s.group_id = se.group_id AND s.active = 1) OR a.id IS NOT NULL)
+            """,
+            (session_id,),
+        )
+
+    def session_results(self, session_id: int) -> list[dict[str, Any]]:
+        with self._lock, self._connect() as connection:
+            session = self.get_session(session_id, connection=connection)
+            if session["status"] == "scheduled" and not session["roster_initialized"]:
+                return [
+                    {"student_id": person["id"], "full_name": person["full_name"],
+                     "profile_image": person["profile_image"], "first_seen_at": "",
+                     "status": "not_seen", "source": "", "match_score": None}
+                    for person in self.list_students(session["group_id"])
+                ] if session["group_id"] else []
+            self._initialize_roster(connection, session_id)
+            rows = connection.execute(
+                """
+                SELECT r.*, COALESCE(s.profile_image, '') AS profile_image,
+                       a.match_score, a.source
+                FROM session_roster r
+                LEFT JOIN students s ON s.id = r.student_id
+                LEFT JOIN attendance a ON a.session_id = r.session_id AND a.student_id = r.student_id
+                WHERE r.session_id = ?
+                ORDER BY r.full_name COLLATE NOCASE, r.student_id
+                """,
+                (session_id,),
+            ).fetchall()
+            results = []
+            for row in rows:
+                status = row["manual_status"] or (
+                    "present" if row["first_seen_at"]
+                    else "absent" if session["status"] == "completed" else "not_seen"
+                )
+                results.append({
+                    "student_id": row["student_id"],
+                    "full_name": row["full_name"],
+                    "profile_image": f"/media/{row['profile_image']}" if row["profile_image"] else "",
+                    "status": status,
+                    "first_seen_at": (row["first_seen_at"] or row["corrected_at"]) if status == "present" else "",
+                    "source": "manual" if row["manual_status"] else row["source"] or "",
+                    "match_score": row["match_score"] if status == "present" and not row["manual_status"] else None,
+                })
+            return results
+
+    def correct_attendance(self, session_id: int, student_id: int, status: str) -> None:
+        if status not in {"present", "absent"}:
+            raise ValueError("Choose Present or Absent")
+        with self._lock, self._connect() as connection:
+            session = self.get_session(session_id, connection=connection)
+            if session["status"] != "completed":
+                raise ValueError("End the session before correcting its results")
+            self._initialize_roster(connection, session_id)
+            updated = connection.execute(
+                """
+                UPDATE session_roster SET manual_status = ?, corrected_at = ?
+                WHERE session_id = ? AND student_id = ?
+                """,
+                (status, datetime.now().astimezone().isoformat(timespec="seconds"), session_id, student_id),
+            )
+            if not updated.rowcount:
+                raise ValueError("Person is not in this session roster")
+
+    def session_member_ids(self, session_id: int) -> set[int]:
+        with self._lock, self._connect() as connection:
+            self._initialize_roster(connection, session_id)
+            return {
+                row["student_id"]
+                for row in connection.execute(
+                    "SELECT student_id FROM session_roster WHERE session_id = ?", (session_id,)
+                )
+            }
+
+    def reset(self) -> None:
+        with self._lock, self._connect() as connection:
+            connection.execute("DELETE FROM sessions")
+            connection.execute("DELETE FROM media_assets WHERE is_builtin = 0")
+            connection.execute("DELETE FROM students WHERE enrollment_source <> 'curated_public_demo'")
+            connection.execute("DELETE FROM groups WHERE is_demo = 0")
+            connection.executemany(
+                "UPDATE settings SET value = ? WHERE key = ?",
+                [(json.dumps(value), key) for key, value in DEFAULT_SETTINGS.items()],
+            )
 
     def delete_session(self, session_id: int) -> None:
         with self._lock, self._connect() as connection:
@@ -593,6 +726,18 @@ class Database:
                 """,
                 (session_id, student_id),
             ).fetchone()
+            connection.execute(
+                """
+                INSERT INTO session_roster(session_id, student_id, full_name, first_seen_at)
+                VALUES (?, ?, ?, ?)
+                ON CONFLICT(session_id, student_id) DO UPDATE SET first_seen_at =
+                    CASE WHEN session_roster.first_seen_at = '' THEN excluded.first_seen_at
+                         ELSE session_roster.first_seen_at END,
+                    manual_status = CASE WHEN ? = 'manual_unknown_match' THEN 'present'
+                                         ELSE session_roster.manual_status END
+                """,
+                (session_id, student_id, f"{row['first_name']} {row['last_name']}", row["first_seen_at"], source),
+            )
             return created, self._attendance_dict(row)
 
     @staticmethod
@@ -949,7 +1094,7 @@ class Database:
             recognized_today = connection.execute(
                 """
                 SELECT COUNT(DISTINCT a.student_id) AS count
-                FROM attendance a
+                FROM present_roster a
                 JOIN sessions se ON se.id = a.session_id
                 WHERE se.session_date = ?
                 """,

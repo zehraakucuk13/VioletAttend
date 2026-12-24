@@ -13,7 +13,7 @@ The application detects and aligns faces with OpenCV YuNet, creates 128-dimensio
 - **Photo:** take a photo, choose a file, or reuse a photo saved for the selected group.
 - **Media library:** uploaded and captured media is stored locally and can be reused or deleted.
 - **Unknown review:** repeated unknown faces receive temporary labels such as `Unknown #1`; they are never marked present automatically.
-- **Records:** review first/last seen time, match score and source, export CSV, or delete a session.
+- **Records:** review the full session roster, correct Present or Absent results, and export CSV, Excel, or PDF.
 
 ## Included demonstration group
 
@@ -22,7 +22,7 @@ On first start, `gallery_importer.py` creates the protected **Volleyball Team** 
 - 16 named team members
 - 7 independent reference photographs per person
 - 112 reference images in total
-- player/coach role and jersey-number metadata
+- player and coach roles
 
 The application detects, aligns, and embeds these reference faces once, then stores the resulting local templates under `data/faces/` and in SQLite. This is an identification gallery, not a dataset used to train SFace.
 
@@ -57,7 +57,7 @@ Open `http://127.0.0.1:8765` if the browser does not open automatically.
 ### Enroll Fatma and Zülal live
 
 1. Open **Groups & people** and create a new group folder.
-2. Choose **Add person** and register each person with a unique member ID.
+2. Choose **Add person**, enter each person's name, and choose or create a group.
 3. Follow the seven camera prompts. Each photo is captured automatically once the pose is held.
 4. Create a session for that group and select **Live**.
 5. Stand in view together. Each person is recorded once after multi-frame confirmation.
@@ -100,6 +100,16 @@ Recognition safeguards are editable from **Settings**. Photo mode uses one confi
 - Processing latency and effective frames per second.
 
 Keep gallery images separate from evaluation frames. In the report, state that YuNet and SFace are pretrained OpenCV models and distinguish them from the original group management, enrollment, media, tracking, attendance, review, and evaluation workflows implemented in this project.
+
+To compare baseline recognition with CLAHE, annotate an independent test video in a JSON file. Keys are zero-based frame numbers and values are lists of the visible registered people's exact names. For example, {"0": ["Example Person"], "35": []} labels a frame with one known person and a frame with no known people.
+
+    python scripts/compare_preprocessing.py --video test.mp4 --labels labels.json --group "My Group"
+
+The script uses the same local reference gallery and matching thresholds for both runs. It reports frame-level precision, recall, F1, exact-match accuracy, and processing FPS. The FPS measurement covers preprocessing and recognition after frame decoding and resizing.
+
+The [volleyball low-light experiment](experiments/volleyball_low_light/RAPOR.md) includes 20 independently labeled frames and measured results for the original, digitally darkened, dark + gamma, and dark + CLAHE conditions. It includes the command to reproduce the comparison.
+
+Use **Settings → Reset** to remove locally added profiles, groups and media, and clear attendance history. The confirmation explains the deletion before it runs. The included Volleyball Team roster and its video are available after reset.
 
 ## Tests
 

@@ -1,0 +1,1582 @@
+{
+  "labeled_frames": 20,
+  "expected_person_frame_pairs": 68,
+  "excluded_person_frame_pairs": 8,
+  "gallery_people": 16,
+  "gallery_templates": 112,
+  "settings": {
+    "recognition_threshold": 0.42,
+    "recognition_margin": 0.04,
+    "clahe_clip_limit": 2.0,
+    "clahe_grid": [
+      8,
+      8
+    ],
+    "darkness_multiplier": 0.4,
+    "gamma_exponent": 0.55
+  },
+  "original": {
+    "true_positives": 65,
+    "false_positives": 0,
+    "false_negatives": 3,
+    "exact_frames": 19,
+    "precision": 1.0,
+    "recall": 0.9559,
+    "f1": 0.9774,
+    "exact_frame_accuracy": 0.95,
+    "processing_fps": 12.36
+  },
+  "dark": {
+    "true_positives": 65,
+    "false_positives": 0,
+    "false_negatives": 3,
+    "exact_frames": 18,
+    "precision": 1.0,
+    "recall": 0.9559,
+    "f1": 0.9774,
+    "exact_frame_accuracy": 0.9,
+    "processing_fps": 12.45
+  },
+  "dark_gamma": {
+    "true_positives": 64,
+    "false_positives": 0,
+    "false_negatives": 4,
+    "exact_frames": 18,
+    "precision": 1.0,
+    "recall": 0.9412,
+    "f1": 0.9697,
+    "exact_frame_accuracy": 0.9,
+    "processing_fps": 12.31
+  },
+  "dark_clahe": {
+    "true_positives": 66,
+    "false_positives": 0,
+    "false_negatives": 2,
+    "exact_frames": 19,
+    "precision": 1.0,
+    "recall": 0.9706,
+    "f1": 0.9851,
+    "exact_frame_accuracy": 0.95,
+    "processing_fps": 11.29
+  },
+  "frames": [
+    {
+      "frame": 69,
+      "expected": [
+        "Gizem Örge"
+      ],
+      "ignored": [
+        "Daniele Santarelli"
+      ],
+      "conditions": {
+        "original": {
+          "predicted": [
+            "Daniele Santarelli",
+            "Gizem Örge"
+          ],
+          "correct": [
+            "Gizem Örge"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 72.926
+        },
+        "dark": {
+          "predicted": [
+            "Daniele Santarelli",
+            "Gizem Örge"
+          ],
+          "correct": [
+            "Gizem Örge"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 68.559
+        },
+        "dark_gamma": {
+          "predicted": [
+            "Daniele Santarelli",
+            "Gizem Örge"
+          ],
+          "correct": [
+            "Gizem Örge"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 69.067
+        },
+        "dark_clahe": {
+          "predicted": [
+            "Daniele Santarelli",
+            "Gizem Örge"
+          ],
+          "correct": [
+            "Gizem Örge"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 84.678
+        }
+      }
+    },
+    {
+      "frame": 159,
+      "expected": [
+        "Daniele Santarelli",
+        "Gizem Örge"
+      ],
+      "ignored": [],
+      "conditions": {
+        "dark": {
+          "predicted": [
+            "Daniele Santarelli",
+            "Gizem Örge"
+          ],
+          "correct": [
+            "Daniele Santarelli",
+            "Gizem Örge"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 78.899
+        },
+        "dark_gamma": {
+          "predicted": [
+            "Daniele Santarelli",
+            "Gizem Örge"
+          ],
+          "correct": [
+            "Daniele Santarelli",
+            "Gizem Örge"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 79.306
+        },
+        "dark_clahe": {
+          "predicted": [
+            "Daniele Santarelli",
+            "Gizem Örge"
+          ],
+          "correct": [
+            "Daniele Santarelli",
+            "Gizem Örge"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 84.598
+        },
+        "original": {
+          "predicted": [
+            "Daniele Santarelli",
+            "Gizem Örge"
+          ],
+          "correct": [
+            "Daniele Santarelli",
+            "Gizem Örge"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 69.683
+        }
+      }
+    },
+    {
+      "frame": 249,
+      "expected": [
+        "Daniele Santarelli",
+        "Defne Başyolcu",
+        "Gizem Örge"
+      ],
+      "ignored": [],
+      "conditions": {
+        "dark_gamma": {
+          "predicted": [
+            "Daniele Santarelli",
+            "Defne Başyolcu",
+            "Gizem Örge"
+          ],
+          "correct": [
+            "Daniele Santarelli",
+            "Defne Başyolcu",
+            "Gizem Örge"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 82.248
+        },
+        "dark_clahe": {
+          "predicted": [
+            "Daniele Santarelli",
+            "Defne Başyolcu",
+            "Gizem Örge"
+          ],
+          "correct": [
+            "Daniele Santarelli",
+            "Defne Başyolcu",
+            "Gizem Örge"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 87.175
+        },
+        "original": {
+          "predicted": [
+            "Daniele Santarelli",
+            "Defne Başyolcu",
+            "Gizem Örge"
+          ],
+          "correct": [
+            "Daniele Santarelli",
+            "Defne Başyolcu",
+            "Gizem Örge"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 74.399
+        },
+        "dark": {
+          "predicted": [
+            "Daniele Santarelli",
+            "Defne Başyolcu",
+            "Gizem Örge"
+          ],
+          "correct": [
+            "Daniele Santarelli",
+            "Defne Başyolcu",
+            "Gizem Örge"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 78.286
+        }
+      }
+    },
+    {
+      "frame": 294,
+      "expected": [
+        "Daniele Santarelli",
+        "Defne Başyolcu",
+        "İlkin Aydın"
+      ],
+      "ignored": [
+        "Gizem Örge"
+      ],
+      "conditions": {
+        "dark_clahe": {
+          "predicted": [
+            "Daniele Santarelli",
+            "Defne Başyolcu",
+            "İlkin Aydın"
+          ],
+          "correct": [
+            "Daniele Santarelli",
+            "Defne Başyolcu",
+            "İlkin Aydın"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 85.858
+        },
+        "original": {
+          "predicted": [
+            "Daniele Santarelli",
+            "Defne Başyolcu",
+            "İlkin Aydın"
+          ],
+          "correct": [
+            "Daniele Santarelli",
+            "Defne Başyolcu",
+            "İlkin Aydın"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 78.331
+        },
+        "dark": {
+          "predicted": [
+            "Daniele Santarelli",
+            "Defne Başyolcu",
+            "İlkin Aydın"
+          ],
+          "correct": [
+            "Daniele Santarelli",
+            "Defne Başyolcu",
+            "İlkin Aydın"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 77.747
+        },
+        "dark_gamma": {
+          "predicted": [
+            "Daniele Santarelli",
+            "Defne Başyolcu",
+            "İlkin Aydın"
+          ],
+          "correct": [
+            "Daniele Santarelli",
+            "Defne Başyolcu",
+            "İlkin Aydın"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 80.212
+        }
+      }
+    },
+    {
+      "frame": 339,
+      "expected": [
+        "Daniele Santarelli",
+        "Defne Başyolcu",
+        "İlkin Aydın"
+      ],
+      "ignored": [],
+      "conditions": {
+        "original": {
+          "predicted": [
+            "Daniele Santarelli",
+            "Defne Başyolcu",
+            "İlkin Aydın"
+          ],
+          "correct": [
+            "Daniele Santarelli",
+            "Defne Başyolcu",
+            "İlkin Aydın"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 81.477
+        },
+        "dark": {
+          "predicted": [
+            "Daniele Santarelli",
+            "Defne Başyolcu",
+            "İlkin Aydın"
+          ],
+          "correct": [
+            "Daniele Santarelli",
+            "Defne Başyolcu",
+            "İlkin Aydın"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 74.612
+        },
+        "dark_gamma": {
+          "predicted": [
+            "Daniele Santarelli",
+            "Defne Başyolcu",
+            "İlkin Aydın"
+          ],
+          "correct": [
+            "Daniele Santarelli",
+            "Defne Başyolcu",
+            "İlkin Aydın"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 73.637
+        },
+        "dark_clahe": {
+          "predicted": [
+            "Daniele Santarelli",
+            "Defne Başyolcu",
+            "İlkin Aydın"
+          ],
+          "correct": [
+            "Daniele Santarelli",
+            "Defne Başyolcu",
+            "İlkin Aydın"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 81.327
+        }
+      }
+    },
+    {
+      "frame": 384,
+      "expected": [
+        "Defne Başyolcu",
+        "Yaprak Erkek",
+        "İlkin Aydın"
+      ],
+      "ignored": [
+        "Daniele Santarelli"
+      ],
+      "conditions": {
+        "dark": {
+          "predicted": [
+            "Defne Başyolcu",
+            "Yaprak Erkek",
+            "İlkin Aydın"
+          ],
+          "correct": [
+            "Defne Başyolcu",
+            "Yaprak Erkek",
+            "İlkin Aydın"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 81.541
+        },
+        "dark_gamma": {
+          "predicted": [
+            "Defne Başyolcu",
+            "Yaprak Erkek",
+            "İlkin Aydın"
+          ],
+          "correct": [
+            "Defne Başyolcu",
+            "Yaprak Erkek",
+            "İlkin Aydın"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 74.3
+        },
+        "dark_clahe": {
+          "predicted": [
+            "Defne Başyolcu",
+            "Yaprak Erkek",
+            "İlkin Aydın"
+          ],
+          "correct": [
+            "Defne Başyolcu",
+            "Yaprak Erkek",
+            "İlkin Aydın"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 79.636
+        },
+        "original": {
+          "predicted": [
+            "Defne Başyolcu",
+            "Yaprak Erkek",
+            "İlkin Aydın"
+          ],
+          "correct": [
+            "Defne Başyolcu",
+            "Yaprak Erkek",
+            "İlkin Aydın"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 82.009
+        }
+      }
+    },
+    {
+      "frame": 429,
+      "expected": [
+        "Defne Başyolcu",
+        "Yaprak Erkek",
+        "İlkin Aydın"
+      ],
+      "ignored": [
+        "Zehra Güneş"
+      ],
+      "conditions": {
+        "dark_gamma": {
+          "predicted": [
+            "Defne Başyolcu",
+            "Yaprak Erkek",
+            "İlkin Aydın"
+          ],
+          "correct": [
+            "Defne Başyolcu",
+            "Yaprak Erkek",
+            "İlkin Aydın"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 77.136
+        },
+        "dark_clahe": {
+          "predicted": [
+            "Defne Başyolcu",
+            "Yaprak Erkek",
+            "İlkin Aydın"
+          ],
+          "correct": [
+            "Defne Başyolcu",
+            "Yaprak Erkek",
+            "İlkin Aydın"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 82.672
+        },
+        "original": {
+          "predicted": [
+            "Defne Başyolcu",
+            "Yaprak Erkek",
+            "İlkin Aydın"
+          ],
+          "correct": [
+            "Defne Başyolcu",
+            "Yaprak Erkek",
+            "İlkin Aydın"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 73.392
+        },
+        "dark": {
+          "predicted": [
+            "Defne Başyolcu",
+            "Yaprak Erkek",
+            "İlkin Aydın"
+          ],
+          "correct": [
+            "Defne Başyolcu",
+            "Yaprak Erkek",
+            "İlkin Aydın"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 76.683
+        }
+      }
+    },
+    {
+      "frame": 474,
+      "expected": [
+        "Defne Başyolcu",
+        "Yaprak Erkek",
+        "Zehra Güneş",
+        "İlkin Aydın"
+      ],
+      "ignored": [],
+      "conditions": {
+        "dark_clahe": {
+          "predicted": [
+            "Defne Başyolcu",
+            "Yaprak Erkek",
+            "Zehra Güneş",
+            "İlkin Aydın"
+          ],
+          "correct": [
+            "Defne Başyolcu",
+            "Yaprak Erkek",
+            "Zehra Güneş",
+            "İlkin Aydın"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 87.523
+        },
+        "original": {
+          "predicted": [
+            "Defne Başyolcu",
+            "Yaprak Erkek",
+            "Zehra Güneş",
+            "İlkin Aydın"
+          ],
+          "correct": [
+            "Defne Başyolcu",
+            "Yaprak Erkek",
+            "Zehra Güneş",
+            "İlkin Aydın"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 78.434
+        },
+        "dark": {
+          "predicted": [
+            "Defne Başyolcu",
+            "Yaprak Erkek",
+            "Zehra Güneş",
+            "İlkin Aydın"
+          ],
+          "correct": [
+            "Defne Başyolcu",
+            "Yaprak Erkek",
+            "Zehra Güneş",
+            "İlkin Aydın"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 79.042
+        },
+        "dark_gamma": {
+          "predicted": [
+            "Defne Başyolcu",
+            "Yaprak Erkek",
+            "Zehra Güneş",
+            "İlkin Aydın"
+          ],
+          "correct": [
+            "Defne Başyolcu",
+            "Yaprak Erkek",
+            "Zehra Güneş",
+            "İlkin Aydın"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 80.922
+        }
+      }
+    },
+    {
+      "frame": 564,
+      "expected": [
+        "Berka Buse Özden",
+        "Yaprak Erkek",
+        "Zehra Güneş",
+        "İlkin Aydın"
+      ],
+      "ignored": [],
+      "conditions": {
+        "original": {
+          "predicted": [
+            "Berka Buse Özden",
+            "Yaprak Erkek",
+            "Zehra Güneş",
+            "İlkin Aydın"
+          ],
+          "correct": [
+            "Berka Buse Özden",
+            "Yaprak Erkek",
+            "Zehra Güneş",
+            "İlkin Aydın"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 80.391
+        },
+        "dark": {
+          "predicted": [
+            "Berka Buse Özden",
+            "Yaprak Erkek",
+            "Zehra Güneş",
+            "İlkin Aydın"
+          ],
+          "correct": [
+            "Berka Buse Özden",
+            "Yaprak Erkek",
+            "Zehra Güneş",
+            "İlkin Aydın"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 82.615
+        },
+        "dark_gamma": {
+          "predicted": [
+            "Berka Buse Özden",
+            "Yaprak Erkek",
+            "Zehra Güneş",
+            "İlkin Aydın"
+          ],
+          "correct": [
+            "Berka Buse Özden",
+            "Yaprak Erkek",
+            "Zehra Güneş",
+            "İlkin Aydın"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 82.31
+        },
+        "dark_clahe": {
+          "predicted": [
+            "Berka Buse Özden",
+            "Yaprak Erkek",
+            "Zehra Güneş",
+            "İlkin Aydın"
+          ],
+          "correct": [
+            "Berka Buse Özden",
+            "Yaprak Erkek",
+            "Zehra Güneş",
+            "İlkin Aydın"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 91.997
+        }
+      }
+    },
+    {
+      "frame": 609,
+      "expected": [
+        "Berka Buse Özden",
+        "Yaprak Erkek",
+        "Zehra Güneş",
+        "İlkin Aydın"
+      ],
+      "ignored": [],
+      "conditions": {
+        "dark": {
+          "predicted": [
+            "Berka Buse Özden",
+            "Yaprak Erkek",
+            "Zehra Güneş",
+            "İlkin Aydın"
+          ],
+          "correct": [
+            "Berka Buse Özden",
+            "Yaprak Erkek",
+            "Zehra Güneş",
+            "İlkin Aydın"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 78.695
+        },
+        "dark_gamma": {
+          "predicted": [
+            "Berka Buse Özden",
+            "Yaprak Erkek",
+            "Zehra Güneş",
+            "İlkin Aydın"
+          ],
+          "correct": [
+            "Berka Buse Özden",
+            "Yaprak Erkek",
+            "Zehra Güneş",
+            "İlkin Aydın"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 79.975
+        },
+        "dark_clahe": {
+          "predicted": [
+            "Berka Buse Özden",
+            "Yaprak Erkek",
+            "Zehra Güneş",
+            "İlkin Aydın"
+          ],
+          "correct": [
+            "Berka Buse Özden",
+            "Yaprak Erkek",
+            "Zehra Güneş",
+            "İlkin Aydın"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 85.305
+        },
+        "original": {
+          "predicted": [
+            "Berka Buse Özden",
+            "Yaprak Erkek",
+            "Zehra Güneş",
+            "İlkin Aydın"
+          ],
+          "correct": [
+            "Berka Buse Özden",
+            "Yaprak Erkek",
+            "Zehra Güneş",
+            "İlkin Aydın"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 81.223
+        }
+      }
+    },
+    {
+      "frame": 654,
+      "expected": [
+        "Berka Buse Özden",
+        "Yaprak Erkek",
+        "Zehra Güneş"
+      ],
+      "ignored": [
+        "Deniz Uyanık"
+      ],
+      "conditions": {
+        "dark_gamma": {
+          "predicted": [
+            "Berka Buse Özden",
+            "Deniz Uyanık",
+            "Yaprak Erkek",
+            "Zehra Güneş"
+          ],
+          "correct": [
+            "Berka Buse Özden",
+            "Yaprak Erkek",
+            "Zehra Güneş"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 86.278
+        },
+        "dark_clahe": {
+          "predicted": [
+            "Berka Buse Özden",
+            "Deniz Uyanık",
+            "Yaprak Erkek",
+            "Zehra Güneş"
+          ],
+          "correct": [
+            "Berka Buse Özden",
+            "Yaprak Erkek",
+            "Zehra Güneş"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 87.364
+        },
+        "original": {
+          "predicted": [
+            "Berka Buse Özden",
+            "Deniz Uyanık",
+            "Yaprak Erkek",
+            "Zehra Güneş"
+          ],
+          "correct": [
+            "Berka Buse Özden",
+            "Yaprak Erkek",
+            "Zehra Güneş"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 84.863
+        },
+        "dark": {
+          "predicted": [
+            "Berka Buse Özden",
+            "Deniz Uyanık",
+            "Yaprak Erkek",
+            "Zehra Güneş"
+          ],
+          "correct": [
+            "Berka Buse Özden",
+            "Yaprak Erkek",
+            "Zehra Güneş"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 82.19
+        }
+      }
+    },
+    {
+      "frame": 699,
+      "expected": [
+        "Berka Buse Özden",
+        "Deniz Uyanık",
+        "Yaprak Erkek",
+        "Zehra Güneş"
+      ],
+      "ignored": [],
+      "conditions": {
+        "dark_clahe": {
+          "predicted": [
+            "Berka Buse Özden",
+            "Deniz Uyanık",
+            "Yaprak Erkek",
+            "Zehra Güneş"
+          ],
+          "correct": [
+            "Berka Buse Özden",
+            "Deniz Uyanık",
+            "Yaprak Erkek",
+            "Zehra Güneş"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 93.348
+        },
+        "original": {
+          "predicted": [
+            "Berka Buse Özden",
+            "Deniz Uyanık",
+            "Yaprak Erkek",
+            "Zehra Güneş"
+          ],
+          "correct": [
+            "Berka Buse Özden",
+            "Deniz Uyanık",
+            "Yaprak Erkek",
+            "Zehra Güneş"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 83.228
+        },
+        "dark": {
+          "predicted": [
+            "Berka Buse Özden",
+            "Deniz Uyanık",
+            "Yaprak Erkek",
+            "Zehra Güneş"
+          ],
+          "correct": [
+            "Berka Buse Özden",
+            "Deniz Uyanık",
+            "Yaprak Erkek",
+            "Zehra Güneş"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 79.685
+        },
+        "dark_gamma": {
+          "predicted": [
+            "Berka Buse Özden",
+            "Deniz Uyanık",
+            "Yaprak Erkek",
+            "Zehra Güneş"
+          ],
+          "correct": [
+            "Berka Buse Özden",
+            "Deniz Uyanık",
+            "Yaprak Erkek",
+            "Zehra Güneş"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 83.535
+        }
+      }
+    },
+    {
+      "frame": 744,
+      "expected": [
+        "Berka Buse Özden",
+        "Deniz Uyanık",
+        "Zehra Güneş"
+      ],
+      "ignored": [
+        "Dilay Özdemir"
+      ],
+      "conditions": {
+        "original": {
+          "predicted": [
+            "Berka Buse Özden",
+            "Deniz Uyanık",
+            "Dilay Özdemir",
+            "Zehra Güneş"
+          ],
+          "correct": [
+            "Berka Buse Özden",
+            "Deniz Uyanık",
+            "Zehra Güneş"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 84.943
+        },
+        "dark": {
+          "predicted": [
+            "Berka Buse Özden",
+            "Deniz Uyanık",
+            "Dilay Özdemir",
+            "Zehra Güneş"
+          ],
+          "correct": [
+            "Berka Buse Özden",
+            "Deniz Uyanık",
+            "Zehra Güneş"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 78.462
+        },
+        "dark_gamma": {
+          "predicted": [
+            "Berka Buse Özden",
+            "Deniz Uyanık",
+            "Dilay Özdemir",
+            "Zehra Güneş"
+          ],
+          "correct": [
+            "Berka Buse Özden",
+            "Deniz Uyanık",
+            "Zehra Güneş"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 81.955
+        },
+        "dark_clahe": {
+          "predicted": [
+            "Berka Buse Özden",
+            "Deniz Uyanık",
+            "Dilay Özdemir",
+            "Zehra Güneş"
+          ],
+          "correct": [
+            "Berka Buse Özden",
+            "Deniz Uyanık",
+            "Zehra Güneş"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 92.692
+        }
+      }
+    },
+    {
+      "frame": 789,
+      "expected": [
+        "Berka Buse Özden",
+        "Deniz Uyanık",
+        "Dilay Özdemir"
+      ],
+      "ignored": [
+        "Zehra Güneş"
+      ],
+      "conditions": {
+        "dark": {
+          "predicted": [
+            "Berka Buse Özden",
+            "Dilay Özdemir",
+            "Zehra Güneş"
+          ],
+          "correct": [
+            "Berka Buse Özden",
+            "Dilay Özdemir"
+          ],
+          "extra": [],
+          "missed": [
+            "Deniz Uyanık"
+          ],
+          "milliseconds": 81.587
+        },
+        "dark_gamma": {
+          "predicted": [
+            "Berka Buse Özden",
+            "Dilay Özdemir",
+            "Zehra Güneş"
+          ],
+          "correct": [
+            "Berka Buse Özden",
+            "Dilay Özdemir"
+          ],
+          "extra": [],
+          "missed": [
+            "Deniz Uyanık"
+          ],
+          "milliseconds": 82.916
+        },
+        "dark_clahe": {
+          "predicted": [
+            "Berka Buse Özden",
+            "Deniz Uyanık",
+            "Dilay Özdemir",
+            "Zehra Güneş"
+          ],
+          "correct": [
+            "Berka Buse Özden",
+            "Deniz Uyanık",
+            "Dilay Özdemir"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 92.363
+        },
+        "original": {
+          "predicted": [
+            "Berka Buse Özden",
+            "Deniz Uyanık",
+            "Dilay Özdemir",
+            "Zehra Güneş"
+          ],
+          "correct": [
+            "Berka Buse Özden",
+            "Deniz Uyanık",
+            "Dilay Özdemir"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 78.609
+        }
+      }
+    },
+    {
+      "frame": 834,
+      "expected": [
+        "Berka Buse Özden",
+        "Deniz Uyanık",
+        "Dilay Özdemir",
+        "Elif Şahin"
+      ],
+      "ignored": [],
+      "conditions": {
+        "dark_gamma": {
+          "predicted": [
+            "Berka Buse Özden",
+            "Deniz Uyanık",
+            "Dilay Özdemir",
+            "Elif Şahin"
+          ],
+          "correct": [
+            "Berka Buse Özden",
+            "Deniz Uyanık",
+            "Dilay Özdemir",
+            "Elif Şahin"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 86.798
+        },
+        "dark_clahe": {
+          "predicted": [
+            "Berka Buse Özden",
+            "Deniz Uyanık",
+            "Dilay Özdemir",
+            "Elif Şahin"
+          ],
+          "correct": [
+            "Berka Buse Özden",
+            "Deniz Uyanık",
+            "Dilay Özdemir",
+            "Elif Şahin"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 94.12
+        },
+        "original": {
+          "predicted": [
+            "Berka Buse Özden",
+            "Deniz Uyanık",
+            "Dilay Özdemir",
+            "Elif Şahin"
+          ],
+          "correct": [
+            "Berka Buse Özden",
+            "Deniz Uyanık",
+            "Dilay Özdemir",
+            "Elif Şahin"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 96.499
+        },
+        "dark": {
+          "predicted": [
+            "Berka Buse Özden",
+            "Deniz Uyanık",
+            "Dilay Özdemir",
+            "Elif Şahin"
+          ],
+          "correct": [
+            "Berka Buse Özden",
+            "Deniz Uyanık",
+            "Dilay Özdemir",
+            "Elif Şahin"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 81.114
+        }
+      }
+    },
+    {
+      "frame": 879,
+      "expected": [
+        "Deniz Uyanık",
+        "Dilay Özdemir",
+        "Elif Şahin",
+        "Eylül Akarçeşme Yatgın"
+      ],
+      "ignored": [],
+      "conditions": {
+        "dark_clahe": {
+          "predicted": [
+            "Deniz Uyanık",
+            "Dilay Özdemir",
+            "Elif Şahin",
+            "Eylül Akarçeşme Yatgın"
+          ],
+          "correct": [
+            "Deniz Uyanık",
+            "Dilay Özdemir",
+            "Elif Şahin",
+            "Eylül Akarçeşme Yatgın"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 87.071
+        },
+        "original": {
+          "predicted": [
+            "Deniz Uyanık",
+            "Dilay Özdemir",
+            "Elif Şahin",
+            "Eylül Akarçeşme Yatgın"
+          ],
+          "correct": [
+            "Deniz Uyanık",
+            "Dilay Özdemir",
+            "Elif Şahin",
+            "Eylül Akarçeşme Yatgın"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 80.032
+        },
+        "dark": {
+          "predicted": [
+            "Deniz Uyanık",
+            "Dilay Özdemir",
+            "Elif Şahin",
+            "Eylül Akarçeşme Yatgın"
+          ],
+          "correct": [
+            "Deniz Uyanık",
+            "Dilay Özdemir",
+            "Elif Şahin",
+            "Eylül Akarçeşme Yatgın"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 81.718
+        },
+        "dark_gamma": {
+          "predicted": [
+            "Deniz Uyanık",
+            "Dilay Özdemir",
+            "Elif Şahin",
+            "Eylül Akarçeşme Yatgın"
+          ],
+          "correct": [
+            "Deniz Uyanık",
+            "Dilay Özdemir",
+            "Elif Şahin",
+            "Eylül Akarçeşme Yatgın"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 82.925
+        }
+      }
+    },
+    {
+      "frame": 924,
+      "expected": [
+        "Dilay Özdemir",
+        "Elif Şahin",
+        "Eylül Akarçeşme Yatgın",
+        "Sinead Jack Kısal"
+      ],
+      "ignored": [],
+      "conditions": {
+        "original": {
+          "predicted": [
+            "Dilay Özdemir",
+            "Elif Şahin",
+            "Eylül Akarçeşme Yatgın",
+            "Sinead Jack Kısal"
+          ],
+          "correct": [
+            "Dilay Özdemir",
+            "Elif Şahin",
+            "Eylül Akarçeşme Yatgın",
+            "Sinead Jack Kısal"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 82.578
+        },
+        "dark": {
+          "predicted": [
+            "Dilay Özdemir",
+            "Elif Şahin",
+            "Eylül Akarçeşme Yatgın",
+            "Sinead Jack Kısal"
+          ],
+          "correct": [
+            "Dilay Özdemir",
+            "Elif Şahin",
+            "Eylül Akarçeşme Yatgın",
+            "Sinead Jack Kısal"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 83.429
+        },
+        "dark_gamma": {
+          "predicted": [
+            "Dilay Özdemir",
+            "Elif Şahin",
+            "Eylül Akarçeşme Yatgın",
+            "Sinead Jack Kısal"
+          ],
+          "correct": [
+            "Dilay Özdemir",
+            "Elif Şahin",
+            "Eylül Akarçeşme Yatgın",
+            "Sinead Jack Kısal"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 84.29
+        },
+        "dark_clahe": {
+          "predicted": [
+            "Dilay Özdemir",
+            "Elif Şahin",
+            "Eylül Akarçeşme Yatgın",
+            "Sinead Jack Kısal"
+          ],
+          "correct": [
+            "Dilay Özdemir",
+            "Elif Şahin",
+            "Eylül Akarçeşme Yatgın",
+            "Sinead Jack Kısal"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 88.852
+        }
+      }
+    },
+    {
+      "frame": 1014,
+      "expected": [
+        "Eylül Akarçeşme Yatgın",
+        "Hande Baladın",
+        "Saliha Şahin",
+        "Sinead Jack Kısal"
+      ],
+      "ignored": [],
+      "conditions": {
+        "dark": {
+          "predicted": [
+            "Eylül Akarçeşme Yatgın",
+            "Hande Baladın",
+            "Saliha Şahin",
+            "Sinead Jack Kısal"
+          ],
+          "correct": [
+            "Eylül Akarçeşme Yatgın",
+            "Hande Baladın",
+            "Saliha Şahin",
+            "Sinead Jack Kısal"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 82.072
+        },
+        "dark_gamma": {
+          "predicted": [
+            "Eylül Akarçeşme Yatgın",
+            "Hande Baladın",
+            "Saliha Şahin",
+            "Sinead Jack Kısal"
+          ],
+          "correct": [
+            "Eylül Akarçeşme Yatgın",
+            "Hande Baladın",
+            "Saliha Şahin",
+            "Sinead Jack Kısal"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 82.315
+        },
+        "dark_clahe": {
+          "predicted": [
+            "Eylül Akarçeşme Yatgın",
+            "Hande Baladın",
+            "Saliha Şahin",
+            "Sinead Jack Kısal"
+          ],
+          "correct": [
+            "Eylül Akarçeşme Yatgın",
+            "Hande Baladın",
+            "Saliha Şahin",
+            "Sinead Jack Kısal"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 92.129
+        },
+        "original": {
+          "predicted": [
+            "Eylül Akarçeşme Yatgın",
+            "Hande Baladın",
+            "Saliha Şahin",
+            "Sinead Jack Kısal"
+          ],
+          "correct": [
+            "Eylül Akarçeşme Yatgın",
+            "Hande Baladın",
+            "Saliha Şahin",
+            "Sinead Jack Kısal"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 78.227
+        }
+      }
+    },
+    {
+      "frame": 1059,
+      "expected": [
+        "Hande Baladın",
+        "Melissa Vargas",
+        "Saliha Şahin",
+        "Sinead Jack Kısal"
+      ],
+      "ignored": [
+        "Cansu Özbay"
+      ],
+      "conditions": {
+        "dark_gamma": {
+          "predicted": [
+            "Hande Baladın",
+            "Melissa Vargas",
+            "Saliha Şahin",
+            "Sinead Jack Kısal"
+          ],
+          "correct": [
+            "Hande Baladın",
+            "Melissa Vargas",
+            "Saliha Şahin",
+            "Sinead Jack Kısal"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 85.366
+        },
+        "dark_clahe": {
+          "predicted": [
+            "Hande Baladın",
+            "Melissa Vargas",
+            "Saliha Şahin",
+            "Sinead Jack Kısal"
+          ],
+          "correct": [
+            "Hande Baladın",
+            "Melissa Vargas",
+            "Saliha Şahin",
+            "Sinead Jack Kısal"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 95.164
+        },
+        "original": {
+          "predicted": [
+            "Hande Baladın",
+            "Melissa Vargas",
+            "Saliha Şahin",
+            "Sinead Jack Kısal"
+          ],
+          "correct": [
+            "Hande Baladın",
+            "Melissa Vargas",
+            "Saliha Şahin",
+            "Sinead Jack Kısal"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 91.262
+        },
+        "dark": {
+          "predicted": [
+            "Hande Baladın",
+            "Melissa Vargas",
+            "Saliha Şahin",
+            "Sinead Jack Kısal"
+          ],
+          "correct": [
+            "Hande Baladın",
+            "Melissa Vargas",
+            "Saliha Şahin",
+            "Sinead Jack Kısal"
+          ],
+          "extra": [],
+          "missed": [],
+          "milliseconds": 92.511
+        }
+      }
+    },
+    {
+      "frame": 1149,
+      "expected": [
+        "Cansu Özbay",
+        "Hande Baladın",
+        "Melissa Vargas",
+        "Saliha Şahin",
+        "Sinead Jack Kısal"
+      ],
+      "ignored": [],
+      "conditions": {
+        "dark_clahe": {
+          "predicted": [
+            "Melissa Vargas",
+            "Saliha Şahin",
+            "Sinead Jack Kısal"
+          ],
+          "correct": [
+            "Melissa Vargas",
+            "Saliha Şahin",
+            "Sinead Jack Kısal"
+          ],
+          "extra": [],
+          "missed": [
+            "Cansu Özbay",
+            "Hande Baladın"
+          ],
+          "milliseconds": 97.848
+        },
+        "original": {
+          "predicted": [
+            "Melissa Vargas",
+            "Saliha Şahin"
+          ],
+          "correct": [
+            "Melissa Vargas",
+            "Saliha Şahin"
+          ],
+          "extra": [],
+          "missed": [
+            "Cansu Özbay",
+            "Hande Baladın",
+            "Sinead Jack Kısal"
+          ],
+          "milliseconds": 86.054
+        },
+        "dark": {
+          "predicted": [
+            "Melissa Vargas",
+            "Saliha Şahin",
+            "Sinead Jack Kısal"
+          ],
+          "correct": [
+            "Melissa Vargas",
+            "Saliha Şahin",
+            "Sinead Jack Kısal"
+          ],
+          "extra": [],
+          "missed": [
+            "Cansu Özbay",
+            "Hande Baladın"
+          ],
+          "milliseconds": 87.37
+        },
+        "dark_gamma": {
+          "predicted": [
+            "Melissa Vargas",
+            "Saliha Şahin"
+          ],
+          "correct": [
+            "Melissa Vargas",
+            "Saliha Şahin"
+          ],
+          "extra": [],
+          "missed": [
+            "Cansu Özbay",
+            "Hande Baladın",
+            "Sinead Jack Kısal"
+          ],
+          "milliseconds": 89.655
+        }
+      }
+    }
+  ]
+}

@@ -29,27 +29,24 @@ class EnrollmentManager:
         self._lock = threading.RLock()
 
     def start(self, details: dict[str, Any]) -> dict[str, Any]:
-        required = ("student_number", "first_name", "last_name")
+        required = ("first_name", "last_name")
         if any(not str(details.get(field, "")).strip() for field in required):
-            raise ValueError("Member ID, first name, and last name are required")
+            raise ValueError("First name and last name are required")
         group_id = int(details.get("group_id", 0))
         if group_id <= 0:
             raise ValueError("Select a group for this person")
         self.database.get_group(group_id)
         if not details.get("consent"):
             raise ValueError("Biometric processing consent must be confirmed")
-        if self.database.student_number_exists(str(details["student_number"])):
-            raise ValueError("A person with this member ID already exists")
         enrollment_id = uuid.uuid4().hex
         with self._lock:
             self._items[enrollment_id] = {
                 "details": {
-                    "student_number": str(details["student_number"]).strip(),
+                    "student_number": f"PERSON-{enrollment_id}",
                     "first_name": str(details["first_name"]).strip(),
                     "last_name": str(details["last_name"]).strip(),
                     "email": str(details.get("email", "")).strip(),
                     "role": str(details.get("role", "Member")).strip() or "Member",
-                    "jersey_number": str(details.get("jersey_number", "")).strip(),
                     "enrollment_source": "guided_camera",
                     "group_id": group_id,
                 },
@@ -296,68 +293,6 @@ class UnknownTracker:
                 result.pop("_embedding", None)
                 result.pop("_aligned", None)
             return results
-
-    def register(
-        self,
-        track_id: int,
-        details: dict[str, Any],
-        mark_present: bool,
-    ) -> tuple[dict[str, Any], dict[str, Any] | None]:
-        required = ("student_number", "first_name", "last_name")
-        if any(not str(details.get(field, "")).strip() for field in required):
-            raise ValueError("Member ID, first name, and last name are required")
-        if not details.get("consent"):
-            raise ValueError("Biometric processing consent must be confirmed")
-        if self.database.student_number_exists(str(details["student_number"])):
-            raise ValueError("A person with this member ID already exists")
-        samples = self.database.get_unknown_samples(track_id)
-        if len(samples) < 3:
-            raise ValueError("At least three clear frames are required to register this identity")
-        track = self.database.get_unknown_track(track_id)
-        session = self.database.get_session(int(track["session_id"]))
-        public_id = uuid.uuid4().hex
-        relative_dir = Path("faces") / public_id
-        output_dir = self.data_dir / relative_dir
-        output_dir.mkdir(parents=True, exist_ok=False)
-        try:
-            templates: list[tuple[str, np.ndarray]] = []
-            profile_image = ""
-            for index, sample in enumerate(samples[:3], start=1):
-                source_path = self.data_dir / sample["image_path"]
-                destination = output_dir / f"video_sample_{index}.jpg"
-                shutil.copy2(source_path, destination)
-                templates.append((f"video_sample_{index}", sample["embedding"]))
-                if index == 1:
-                    profile_image = str(relative_dir / destination.name).replace("\\", "/")
-            student = self.database.create_student(
-                public_id=public_id,
-                student_number=str(details["student_number"]),
-                first_name=str(details["first_name"]),
-                last_name=str(details["last_name"]),
-                email=str(details.get("email", "")),
-                profile_image=profile_image,
-                consent_at=datetime.now().astimezone().isoformat(timespec="seconds"),
-                templates=templates,
-                role=str(details.get("role", "Member")),
-                jersey_number=str(details.get("jersey_number", "")),
-                enrollment_source="unknown_review",
-                group_id=session.get("group_id"),
-            )
-            record = None
-            if mark_present:
-                _, record = self.database.mark_attendance(
-                    int(track["session_id"]),
-                    int(student["id"]),
-                    0.0,
-                    len(templates),
-                    source="unknown_review",
-                    media_timestamp=track.get("media_timestamp"),
-                )
-            self.database.resolve_unknown(track_id, "registered")
-            return student, record
-        except Exception:
-            shutil.rmtree(output_dir, ignore_errors=True)
-            raise
 
     def match_existing(self, track_id: int, student_id: int) -> dict[str, Any]:
         samples = self.database.get_unknown_samples(track_id)

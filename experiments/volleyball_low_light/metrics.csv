@@ -1,0 +1,5 @@
+﻿condition,true_positives,false_positives,false_negatives,exact_frames,precision,recall,f1,exact_frame_accuracy,processing_fps
+original,65,0,3,19,1.0,0.9559,0.9774,0.95,12.36
+dark,65,0,3,18,1.0,0.9559,0.9774,0.9,12.45
+dark_gamma,64,0,4,18,1.0,0.9412,0.9697,0.9,12.31
+dark_clahe,66,0,2,19,1.0,0.9706,0.9851,0.95,11.29

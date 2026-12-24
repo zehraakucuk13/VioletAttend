@@ -30,8 +30,11 @@ const state = {
     motion: null,
     recognitionRequest: null,
     ending: false,
+    roster: [],
+    present: new Set(),
   },
   selectedRecordSession: null,
+  groupTarget: null,
 };
 
 const poseCopy = {
@@ -210,7 +213,7 @@ function renderGroups() {
   const grid = $("#groups-grid");
   if (!state.groups.length) {
     grid.innerHTML = `<button class="group-card" id="first-group-card"><span class="group-folder-icon"><svg><use href="#icon-plus"/></svg></span><span><strong>Create the first group</strong><small>Build a reusable attendance gallery.</small></span></button>`;
-    $("#first-group-card").addEventListener("click", showGroupModal);
+    $("#first-group-card").addEventListener("click", () => showGroupModal());
   } else {
     grid.innerHTML = state.groups.map(group => `<button class="group-card ${group.id === state.selectedGroupId ? "active" : ""}" data-group-id="${group.id}"><span class="group-folder-icon"><svg><use href="#icon-users"/></svg></span><span><strong>${escapeHtml(group.name)}</strong><small>${escapeHtml(group.description || "Reusable attendance group")}</small></span><span class="group-count">${group.people_count} ${group.people_count === 1 ? "person" : "people"}</span></button>`).join("");
     $$(".group-card", grid).forEach(card => card.addEventListener("click", () => selectGroup(Number(card.dataset.groupId))));
@@ -242,12 +245,12 @@ async function loadStudents(groupId = state.selectedGroupId) {
 
 function renderStudents(filter = "") {
   const query = filter.trim().toLowerCase();
-  const students = state.students.filter(student => `${student.full_name} ${student.student_number}`.toLowerCase().includes(query));
+  const students = state.students.filter(student => student.full_name.toLowerCase().includes(query));
   $("#student-count").textContent = `${state.students.length} ${state.students.length === 1 ? "person" : "people"}`;
   const body = $("#students-body");
   body.innerHTML = students.map(student => `
-    <tr><td><div class="student-cell">${profileAvatar(student)}<div><strong>${escapeHtml(student.full_name)}</strong><small>${escapeHtml(student.role || "Member")}${student.jersey_number ? ` · Jersey ${escapeHtml(student.jersey_number)}` : ""}</small></div></div></td>
-    <td>${escapeHtml(student.student_number)}</td><td><span class="status-badge">${student.template_count} templates</span></td><td>${formatDate(student.created_at)}</td>
+    <tr><td><div class="student-cell">${profileAvatar(student)}<div><strong>${escapeHtml(student.full_name)}</strong><small>${escapeHtml(student.role || "Member")}</small></div></div></td>
+    <td><span class="status-badge">${student.template_count} templates</span></td><td>${formatDate(student.created_at)}</td>
     <td><button class="icon-button delete-student" data-id="${student.id}" data-name="${escapeHtml(student.full_name)}" aria-label="Delete person"><svg><use href="#icon-trash"/></svg></button></td></tr>`).join("");
   $("#students-empty").classList.toggle("visible", state.students.length === 0);
   body.closest(".table-wrap").classList.toggle("hidden", state.students.length === 0);
@@ -256,7 +259,7 @@ function renderStudents(filter = "") {
 
 async function deleteStudent(event) {
   const button = event.currentTarget;
-  if (!window.confirm(`Delete ${button.dataset.name}? Their face templates and attendance history will be permanently removed.`)) return;
+  if (!window.confirm(`Delete ${button.dataset.name}'s profile and face data? Their session results will remain in Records.`)) return;
   try {
     await api(`/api/students/${button.dataset.id}`, { method: "DELETE" });
     toast("Person deleted", `${button.dataset.name} was removed from the local gallery.`);
@@ -272,8 +275,9 @@ async function loadSessions() {
     state.sessions = result.sessions;
     const select = $("#session-select");
     const current = select.value;
-    select.innerHTML = `<option value="">Select a session</option>` + state.sessions.map(session => `<option value="${session.id}">${escapeHtml(session.title)} — ${escapeHtml(session.group_name || "No group")} (${escapeHtml(session.status)})</option>`).join("");
-    if (state.sessions.some(session => String(session.id) === current)) select.value = current;
+    const available = state.sessions.filter(session => session.status !== "completed");
+    select.innerHTML = `<option value="">Select a session</option>` + available.map(session => `<option value="${session.id}">${escapeHtml(session.title)} — ${escapeHtml(session.group_name || "No group")} (${escapeHtml(session.status)})</option>`).join("");
+    if (available.some(session => String(session.id) === current)) select.value = current;
     $("#prepare-camera").disabled = !select.value;
     return state.sessions;
   } catch (error) { toast("Sessions unavailable", error.message); return []; }
@@ -298,19 +302,49 @@ async function loadRecordDetail(sessionId) {
     state.selectedRecordSession = sessionId;
     renderRecordsSessions();
     $("#record-title").textContent = result.session.title;
-    $("#record-subtitle").textContent = `${result.session.group_name || "No group"} · ${formatDate(result.session.session_date)} · ${result.attendance.length} present`;
-    const exportLink = $("#export-records");
-    exportLink.href = `/api/sessions/${sessionId}/export`;
-    exportLink.classList.remove("hidden");
+    const finished = result.session.status === "completed";
+    const present = result.results.filter(person => person.status === "present").length;
+    const outstanding = result.results.length - present;
+    $("#record-subtitle").textContent = `${result.session.group_name || "No group"} · ${formatDate(result.session.session_date)} · ${present} present · ${outstanding} ${finished ? "absent" : "not yet seen"}`;
+    $("#record-exports").classList.remove("hidden");
+    for (const [id, format] of [["export-records", "csv"], ["export-excel", "xlsx"], ["export-pdf", "pdf"]]) {
+      document.getElementById(id).href = `/api/sessions/${sessionId}/export?format=${format}`;
+    }
     $("#delete-session").classList.remove("hidden");
-    $("#records-body").innerHTML = result.attendance.map(record => `
-      <tr><td><div class="student-cell">${profileAvatar(record)}<strong>${escapeHtml(record.full_name)}</strong></div></td><td>${escapeHtml(record.student_number)}</td><td>${formatTime(record.first_seen_at)}</td><td>${record.match_score.toFixed(3)}</td></tr>`).join("");
-    $("#records-empty").classList.toggle("visible", result.attendance.length === 0);
-    if (!result.attendance.length) {
+    $("#records-body").innerHTML = result.results.map(person => {
+      const correction = person.status === "present" ? "absent" : "present";
+      return `<tr><td><div class="student-cell">${profileAvatar(person)}<strong>${escapeHtml(person.full_name)}</strong></div></td>
+        <td>${attendanceBadge(person.status)}</td><td>${formatTime(person.first_seen_at)}</td>
+        <td>${escapeHtml(sourceNames[person.source] || "—")}</td>
+        <td>${finished ? `<button type="button" class="btn secondary small correct-attendance" data-person="${person.student_id}" data-status="${correction}">Mark ${attendanceNames[correction]}</button>` : "—"}</td></tr>`;
+    }).join("");
+    $$(".correct-attendance").forEach(button => button.addEventListener("click", () => correctAttendance(sessionId, button)));
+    $("#records-empty").classList.toggle("visible", result.results.length === 0);
+    if (!result.results.length) {
       $("#records-empty h3").textContent = "No attendance records";
       $("#records-empty p").textContent = "No people were confirmed in this session.";
     }
   } catch (error) { toast("Record unavailable", error.message); }
+}
+
+const attendanceNames = { present: "Present", absent: "Absent", not_seen: "Not yet seen" };
+const sourceNames = { camera: "Live", video: "Video", photo: "Photo", manual: "Manual", manual_unknown_match: "Manual" };
+
+function attendanceBadge(status) {
+  return `<span class="status-badge ${status}">${attendanceNames[status]}</span>`;
+}
+
+async function correctAttendance(sessionId, button) {
+  button.disabled = true;
+  try {
+    await api(`/api/sessions/${sessionId}/attendance/correct`, { method: "POST", body: {
+      student_id: Number(button.dataset.person), status: button.dataset.status,
+    } });
+    await loadSessions();
+    if (state.selectedRecordSession === sessionId) await loadRecordDetail(sessionId);
+    toast("Result updated");
+  } catch (error) { toast("Could not update attendance", error.message); }
+  finally { button.disabled = false; }
 }
 
 async function loadSettings() {
@@ -325,10 +359,12 @@ async function loadSettings() {
   } catch (error) { toast("Settings unavailable", error.message); }
 }
 
-function showGroupModal() {
+function showGroupModal(target = null) {
+  state.groupTarget = target;
   $("#group-form").reset();
   $("#group-form-error").textContent = "";
   openModal("group-modal");
+  $('#group-form input[name="name"]').focus();
 }
 
 async function createGroup(event) {
@@ -338,8 +374,14 @@ async function createGroup(event) {
   try {
     const result = await api("/api/groups", { method: "POST", body: data });
     state.selectedGroupId = result.group.id;
+    const target = state.groupTarget;
     closeModal("group-modal");
     await loadGroups();
+    if (target) {
+      const select = document.getElementById(target);
+      select.value = result.group.id;
+      select.focus();
+    }
     toast("Group created", `${result.group.name} is ready for people and attendance.`);
   } catch (error) { $("#group-form-error").textContent = error.message; }
 }
@@ -381,6 +423,7 @@ function showEnrollment(groupId = state.selectedGroupId) {
   populateGroupSelects();
   if (groupId) $("#enrollment-group").value = groupId;
   $("#enrollment-group").disabled = false;
+  $('[data-create-group-for="enrollment-group"]').disabled = false;
   openModal("enrollment-modal");
 }
 
@@ -583,6 +626,7 @@ async function createSession(event) {
     closeModal("session-modal");
     await loadSessions();
     $("#session-select").value = result.session.id;
+    $("#empty-session-group").classList.add("hidden");
     $("#prepare-camera").disabled = false;
     toast("Session created", result.session.title);
     if (state.route === "records") renderRecordsSessions();
@@ -600,7 +644,7 @@ async function deleteSelectedSession() {
     $("#record-title").textContent = "Select a session";
     $("#record-subtitle").textContent = "Attendance records will appear here.";
     $("#records-body").innerHTML = "";
-    $("#export-records").classList.add("hidden");
+    $("#record-exports").classList.add("hidden");
     $("#delete-session").classList.add("hidden");
     await loadSessions();
     renderRecordsSessions();
@@ -620,6 +664,7 @@ function updateSourceSelection() {
 }
 
 async function prepareAttendance() {
+  if (state.attendance.sessionId) return;
   const sessionId = Number($("#session-select").value);
   if (!sessionId) return;
   const selectedSession = state.sessions.find(session => session.id === sessionId);
@@ -627,13 +672,14 @@ async function prepareAttendance() {
     toast("Group required", "Choose a session that belongs to a group.");
     return;
   }
-  const groupPeople = await api(`/api/students?group_id=${selectedSession.group_id}`);
-  if (!groupPeople.students.length) {
-    toast("No people registered", "Add at least one person to this group before starting attendance.");
-    return;
-  }
+  const startButton = $("#prepare-camera");
+  startButton.disabled = true;
   try {
+    const groupPeople = await api(`/api/students?group_id=${selectedSession.group_id}`);
+    $("#empty-session-group").classList.toggle("hidden", groupPeople.students.length > 0);
+    if (!groupPeople.students.length) return;
     const result = await api(`/api/sessions/${sessionId}/start`, { method: "POST", body: {} });
+    state.attendance.roster = result.results;
     state.attendance.sessionId = sessionId;
     state.attendance.groupId = selectedSession.group_id;
     state.attendance.source = selectedAttendanceSource();
@@ -642,10 +688,11 @@ async function prepareAttendance() {
     $("#active-session-label").textContent = result.session.title;
     $("#live-indicator").classList.add("live");
     $("#live-indicator").innerHTML = `<span></span>${state.attendance.source === "camera" ? "Camera live" : "Session active"}`;
-    renderAttendanceFeed([]);
+    renderAttendanceFeed(result.attendance);
     if (state.attendance.source === "camera") await startAttendanceCamera();
     else await setupMediaSource(state.attendance.source);
   } catch (error) { toast("Could not start attendance", error.message); }
+  finally { startButton.disabled = !$("#session-select").value; }
 }
 
 async function startAttendanceCamera() {
@@ -988,13 +1035,16 @@ function drawRecognition(faces, width, height) {
   context.font = `700 ${Math.max(12, width / 65)}px Inter, sans-serif`;
   faces.forEach(face => {
     const { x, y, width: boxWidth, height: boxHeight } = face.box;
-    context.strokeStyle = face.status === "matched" ? "#c763f5" : "#f2dcff";
-    context.shadowColor = "rgba(168,46,232,.65)";
+    const matched = face.status === "matched";
+    const confirmed = matched && (state.attendance.present.has(face.student_id) || face.attendance_status);
+    context.strokeStyle = !matched ? "#ff6476" : confirmed ? "#59ed9e" : "#ffdb64";
+    context.shadowColor = context.strokeStyle;
     context.shadowBlur = 10;
     context.strokeRect(x, y, boxWidth, boxHeight);
     context.shadowBlur = 0;
-    const progress = face.required_confirmations ? ` ${face.confirmation_count}/${face.required_confirmations}` : "";
-    const label = `${face.label}${progress}`;
+    const status = confirmed ? "Present" : "Verifying";
+    const progress = matched && !confirmed && face.required_confirmations ? ` ${face.confirmation_count}/${face.required_confirmations}` : "";
+    const label = matched ? `${face.label} · ${status}${progress}` : face.label;
     const measure = context.measureText(label).width;
     const labelY = Math.max(0, y - 30);
     context.fillStyle = "rgba(42,6,63,.88)";
@@ -1005,13 +1055,20 @@ function drawRecognition(faces, width, height) {
 }
 
 function renderAttendanceFeed(records) {
-  $("#live-count").textContent = records.length;
+  const present = new Map(records.map(person => [person.student_id, person]));
+  state.attendance.present = new Set(present.keys());
+  const pending = state.attendance.roster.filter(person => !present.has(person.student_id));
+  $("#live-count").textContent = `${present.size} / ${present.size + pending.length}`;
   const feed = $("#attendance-feed");
-  if (!records.length) {
+  if (!records.length && !pending.length) {
     feed.innerHTML = `<div class="feed-empty"><div class="pulse-mark"></div><strong>Ready to recognize</strong><p>Confirmed people will appear here.</p></div>`;
     return;
   }
-  feed.innerHTML = records.map(record => `<div class="feed-item">${profileAvatar(record)}<div><strong>${escapeHtml(record.full_name)}</strong><small>${escapeHtml(record.student_number)} · ${formatTime(record.first_seen_at)}</small></div><span class="feed-score">${Number(record.match_score).toFixed(2)}</span></div>`).join("");
+  feed.innerHTML = [...present.values(), ...pending].map(person => {
+    const seen = present.has(person.student_id);
+    return `<div class="feed-item">${profileAvatar(person)}<div><strong>${escapeHtml(person.full_name)}</strong>
+      ${seen ? `<small>${formatTime(person.first_seen_at)}</small>` : ""}</div>${attendanceBadge(seen ? "present" : "not_seen")}</div>`;
+  }).join("");
 }
 
 async function endAttendance(changeOnly = false) {
@@ -1036,10 +1093,18 @@ async function endAttendance(changeOnly = false) {
   attendanceVideo.load();
   await state.attendance.recognitionRequest?.catch(() => {});
   if (sessionId) {
-    try { await api(`/api/sessions/${sessionId}/stop`, { method: "POST", body: {} }); } catch (error) { toast("Session update failed", error.message); }
+    try {
+      await api(`/api/sessions/${sessionId}/stop`, { method: "POST", body: {} });
+    } catch (error) {
+      state.attendance.ending = false;
+      toast("Session update failed", `${error.message}. Try ending the session again.`);
+      return;
+    }
   }
   state.attendance.sessionId = null;
   state.attendance.groupId = null;
+  state.attendance.roster = [];
+  renderAttendanceFeed([]);
   state.attendance.ending = false;
   $("#camera-stage").classList.add("hidden");
   $("#session-setup").classList.remove("hidden");
@@ -1053,6 +1118,10 @@ async function endAttendance(changeOnly = false) {
   await Promise.all([loadSessions(), loadDashboard()]);
   if (!changeOnly) {
     toast("Session completed", "Attendance records are ready to review and export.");
+    if (sessionId) {
+      navigate("records");
+      await loadRecordDetail(sessionId);
+    }
     await reviewUnknowns(sessionId);
   }
 }
@@ -1077,7 +1146,7 @@ function renderUnknownReview(unknowns, people = [], session = null) {
     list.innerHTML = `<div class="unknown-empty">Every temporary identity has been reviewed.</div>`;
     return;
   }
-  const studentOptions = people.map(student => `<option value="${student.id}">${escapeHtml(student.full_name)} · ${escapeHtml(student.student_number)}</option>`).join("");
+  const studentOptions = people.map(student => `<option value="${student.id}">${escapeHtml(student.full_name)}</option>`).join("");
   list.innerHTML = unknowns.map(item => `
     <article class="unknown-card" data-track-id="${item.id}">
       ${item.sample_image ? `<img src="${escapeHtml(item.sample_image)}" alt="${escapeHtml(item.label)}">` : `<div class="unknown-thumb"></div>`}
@@ -1092,6 +1161,7 @@ function renderUnknownReview(unknowns, people = [], session = null) {
     if (!$("#enrollment-modal").classList.contains("open")) return;
     state.enrollment.reviewSessionId = session.id;
     $("#enrollment-group").disabled = true;
+    $('[data-create-group-for="enrollment-group"]').disabled = true;
     closeModal("unknown-review-modal");
   }));
 }
@@ -1112,6 +1182,10 @@ async function matchUnknown(event) {
     const result = await api(`/api/unknowns/${card.dataset.trackId}/match`, { method: "POST", body: { student_id: studentId } });
     toast("Unknown matched", `${result.record.full_name} was marked present.`);
     removeUnknownCard(card);
+    if (state.selectedRecordSession) {
+      await loadSessions();
+      await loadRecordDetail(state.selectedRecordSession);
+    }
   } catch (error) { toast("Could not match identity", error.message); }
 }
 
@@ -1141,10 +1215,36 @@ async function saveSettings(event) {
   } catch (error) { toast("Could not save settings", error.message); }
 }
 
+async function resetApp() {
+  if (state.attendance.sessionId || state.enrollment.id) {
+    toast("Finish the active session or enrollment before resetting.");
+    return;
+  }
+  if (!window.confirm("Reset Violet Attend? This permanently removes added people, groups, saved media, and all attendance history. The included Volleyball Team and video will remain.")) return;
+  const button = $("#reset-app");
+  button.disabled = true;
+  try {
+    const result = await api("/api/reset", { method: "POST", body: { confirm: "RESET" } });
+    state.selectedGroupId = null;
+    state.selectedRecordSession = null;
+    $("#record-title").textContent = "Select a session";
+    $("#record-subtitle").textContent = "Attendance records will appear here.";
+    $("#records-body").innerHTML = "";
+    $("#record-exports").classList.add("hidden");
+    $("#delete-session").classList.add("hidden");
+    $("#empty-session-group").classList.add("hidden");
+    await Promise.all([loadGroups(), loadSessions(), loadSettings()]);
+    navigate("dashboard");
+    toast("Reset complete", result.warnings.length ? result.warnings.join(" · ") : "The included Volleyball Team is ready.");
+  } catch (error) { toast("Reset failed", error.message); }
+  finally { button.disabled = false; }
+}
+
 function bindEvents() {
   $$('[data-route]').forEach(element => element.addEventListener("click", () => navigate(element.dataset.route)));
   $("#mobile-menu").addEventListener("click", () => $(".sidebar").classList.toggle("open"));
-  $("#add-group").addEventListener("click", showGroupModal);
+  $("#add-group").addEventListener("click", () => showGroupModal());
+  $$('[data-create-group-for]').forEach(button => button.addEventListener("click", () => showGroupModal(button.dataset.createGroupFor)));
   $("#group-form").addEventListener("submit", createGroup);
   $("#delete-group").addEventListener("click", deleteSelectedGroup);
   ["#add-student", "#empty-add-student", "#dashboard-add-student"].forEach(selector => $(selector).addEventListener("click", () => showEnrollment()));
@@ -1157,7 +1257,14 @@ function bindEvents() {
   $("#cancel-enrollment").addEventListener("click", () => closeModal("enrollment-modal"));
   ["#open-session-modal", "#records-new-session"].forEach(selector => $(selector).addEventListener("click", showSessionModal));
   $("#session-form").addEventListener("submit", createSession);
-  $("#session-select").addEventListener("change", event => { $("#prepare-camera").disabled = !event.target.value; });
+  $("#session-select").addEventListener("change", event => {
+    $("#prepare-camera").disabled = !event.target.value;
+    $("#empty-session-group").classList.add("hidden");
+  });
+  $("#add-session-person").addEventListener("click", () => {
+    const session = state.sessions.find(item => String(item.id) === $("#session-select").value);
+    if (session) showEnrollment(session.group_id);
+  });
   $$('input[name="attendance-source"]').forEach(input => input.addEventListener("change", updateSourceSelection));
   $("#prepare-camera").addEventListener("click", prepareAttendance);
   $("#video-file-input").addEventListener("change", event => {
@@ -1195,6 +1302,7 @@ function bindEvents() {
   $("#reset-camera").addEventListener("click", () => endAttendance(true));
   $("#delete-session").addEventListener("click", deleteSelectedSession);
   $("#settings-form").addEventListener("submit", saveSettings);
+  $("#reset-app").addEventListener("click", resetApp);
   $("#recognition-threshold").addEventListener("input", event => { $("#threshold-output").textContent = Number(event.target.value).toFixed(2); });
   $("#recognition-margin").addEventListener("input", event => { $("#margin-output").textContent = Number(event.target.value).toFixed(2); });
   $$('[data-close]').forEach(button => button.addEventListener("click", () => closeModal(button.dataset.close)));

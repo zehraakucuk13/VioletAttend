@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import csv
-import io
 import json
 import mimetypes
 import os
@@ -20,6 +18,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 import cv2 as cv
 import numpy as np
 
+from attendance_export import build_export
 from database import Database
 from face_engine import FaceEngine, FaceEngineError
 from gallery_importer import import_demo_gallery
@@ -34,23 +33,62 @@ DEMO_VIDEO_PATH = ROOT / "volleyball_team_demo.mp4"
 
 database = Database(DATA_DIR / "attendance.db")
 face_engine = FaceEngine(MODEL_DIR)
-gallery_import_report = import_demo_gallery(
-    ROOT / "demo_volleyball_gallery", database, face_engine, DATA_DIR
-)
-if gallery_import_report.get("group_id") and DEMO_VIDEO_PATH.is_file():
-    database.create_media_asset(
-        group_id=int(gallery_import_report["group_id"]),
-        kind="video",
-        name="Volleyball Team Demonstration",
-        storage_path="builtin:volleyball_team_demo.mp4",
-        mime_type="video/mp4",
-        size_bytes=DEMO_VIDEO_PATH.stat().st_size,
-        is_builtin=True,
-        public_id="builtin-volleyball-team-demo",
-    )
+
+
+def load_demo() -> dict[str, Any]:
+    report = import_demo_gallery(ROOT / "demo_volleyball_gallery", database, face_engine, DATA_DIR)
+    if report.get("group_id") and DEMO_VIDEO_PATH.is_file():
+        database.create_media_asset(
+            group_id=int(report["group_id"]),
+            kind="video",
+            name="Volleyball Team Demonstration",
+            storage_path="builtin:volleyball_team_demo.mp4",
+            mime_type="video/mp4",
+            size_bytes=DEMO_VIDEO_PATH.stat().st_size,
+            is_builtin=True,
+            public_id="builtin-volleyball-team-demo",
+        )
+    return report
+
+
+gallery_import_report = load_demo()
 enrollments = EnrollmentManager(face_engine, database, DATA_DIR)
 attendance_tracker = AttendanceTracker(database)
 unknown_tracker = UnknownTracker(face_engine, database, DATA_DIR)
+mutation_lock = threading.RLock()
+
+
+def reset_application() -> list[str]:
+    global enrollments, attendance_tracker, gallery_import_report
+    database.reset()
+    enrollments = EnrollmentManager(face_engine, database, DATA_DIR)
+    attendance_tracker = AttendanceTracker(database)
+    demo_ids = {
+        person["public_id"] for person in database.list_students()
+        if person["enrollment_source"] == "curated_public_demo"
+    }
+    warnings = []
+    for folder_name in ("faces", "unknown", "library"):
+        directory = DATA_DIR.resolve() / folder_name
+        if directory.resolve() != directory:
+            warnings.append(f"Skipped redirected {folder_name} folder")
+            continue
+        if not directory.is_dir():
+            continue
+        for child in directory.iterdir():
+            if folder_name == "faces" and child.name in demo_ids:
+                continue
+            try:
+                if child.resolve() != child:
+                    warnings.append(f"Skipped redirected entry in {folder_name}")
+                elif child.is_dir():
+                    shutil.rmtree(child)
+                else:
+                    child.unlink()
+            except OSError:
+                warnings.append(f"Could not remove an entry in {folder_name}")
+    gallery_import_report = load_demo()
+    return warnings + gallery_import_report["errors"]
 
 
 class QuietThreadingHTTPServer(ThreadingHTTPServer):
@@ -323,12 +361,14 @@ class AppHandler(BaseHTTPRequestHandler):
                     {
                         "session": database.get_session(session_id),
                         "attendance": database.list_attendance(session_id),
+                        "results": database.session_results(session_id),
                     }
                 )
                 return
             export_match = re.fullmatch(r"/api/sessions/(\d+)/export", path)
             if export_match:
-                self._export_attendance(int(export_match.group(1)))
+                format_name = parse_qs(parsed.query).get("format", ["csv"])[0]
+                self._export_attendance(int(export_match.group(1)), format_name)
                 return
             if path.startswith("/media/"):
                 self._serve_file(DATA_DIR, path.removeprefix("/media/"))
@@ -359,6 +399,10 @@ class AppHandler(BaseHTTPRequestHandler):
             self._handle_error(exc)
 
     def do_POST(self) -> None:  # noqa: N802
+        with mutation_lock:
+            self._post()
+
+    def _post(self) -> None:
         parsed = urlparse(self.path)
         path = parsed.path
         try:
@@ -366,6 +410,18 @@ class AppHandler(BaseHTTPRequestHandler):
                 self._upload_media()
                 return
             body = self._read_json()
+            if path == "/api/reset":
+                if self.headers.get_content_type() != "application/json" or body.get("confirm") != "RESET":
+                    raise ValueError("Reset confirmation is required")
+                self._send_json({"reset": True, "warnings": reset_application()})
+                return
+            correction = re.fullmatch(r"/api/sessions/(\d+)/attendance/correct", path)
+            if correction:
+                database.correct_attendance(
+                    int(correction.group(1)), int(body.get("student_id", 0)), body.get("status", "")
+                )
+                self._send_json({"updated": True})
+                return
             if path == "/api/groups":
                 group = database.create_group(
                     str(body.get("name", "")), str(body.get("description", ""))
@@ -417,13 +473,17 @@ class AppHandler(BaseHTTPRequestHandler):
                 if status == "completed":
                     attendance_tracker.clear_session(session_id)
                     unknown_tracker.finalize_session(session_id)
-                self._send_json({"session": session})
+                self._send_json({
+                    "session": session,
+                    "results": database.session_results(session_id),
+                    "attendance": database.list_attendance(session_id),
+                })
                 return
             if path == "/api/recognize":
                 self._recognize(body)
                 return
             unknown_action = re.fullmatch(
-                r"/api/unknowns/(\d+)/(ignore|match|register)", path
+                r"/api/unknowns/(\d+)/(ignore|match)", path
             )
             if unknown_action:
                 track_id = int(unknown_action.group(1))
@@ -431,19 +491,12 @@ class AppHandler(BaseHTTPRequestHandler):
                 if action == "ignore":
                     unknown_tracker.ignore(track_id)
                     self._send_json({"ignored": True})
-                elif action == "match":
+                else:
                     student_id = int(body.get("student_id", 0))
                     if student_id <= 0:
                         raise ValueError("Select an enrolled person")
                     record = unknown_tracker.match_existing(track_id, student_id)
                     self._send_json({"record": record})
-                else:
-                    student, record = unknown_tracker.register(
-                        track_id, body, bool(body.get("mark_present", True))
-                    )
-                    self._send_json(
-                        {"student": student, "record": record}, HTTPStatus.CREATED
-                    )
                 return
             if path == "/api/settings":
                 self._send_json(database.update_settings(body))
@@ -453,6 +506,10 @@ class AppHandler(BaseHTTPRequestHandler):
             self._handle_error(exc)
 
     def do_DELETE(self) -> None:  # noqa: N802
+        with mutation_lock:
+            self._delete()
+
+    def _delete(self) -> None:
         parsed = urlparse(self.path)
         path = parsed.path
         try:
@@ -520,7 +577,8 @@ class AppHandler(BaseHTTPRequestHandler):
         group_id = session.get("group_id")
         if not group_id:
             raise ValueError("This attendance session is not assigned to a group")
-        gallery = database.get_template_gallery(int(group_id))
+        member_ids = database.session_member_ids(session_id)
+        gallery = [person for person in database.get_template_gallery(int(group_id)) if person["id"] in member_ids]
         if not gallery:
             raise ValueError("Add at least one person to this group before starting recognition")
         settings = database.get_settings()
@@ -566,47 +624,19 @@ class AppHandler(BaseHTTPRequestHandler):
             }
         )
 
-    def _export_attendance(self, session_id: int) -> None:
+    def _export_attendance(self, session_id: int, format_name: str) -> None:
         session = database.get_session(session_id)
-        records = database.list_attendance(session_id)
-        output = io.StringIO(newline="")
-        writer = csv.writer(output)
-        writer.writerow(
-            [
-                "Member ID",
-                "Person Name",
-                "Group",
-                "Session",
-                "Reference",
-                "Date",
-                "First Seen",
-                "Last Seen",
-                "Match Score",
-                "Source",
-                "Media Timestamp (seconds)",
-            ]
-        )
-        for record in reversed(records):
-            writer.writerow(
-                [
-                    record["student_number"],
-                    record["full_name"],
-                    session.get("group_name", ""),
-                    session["title"],
-                    session["course_code"],
-                    session["session_date"],
-                    record["first_seen_at"],
-                    record["last_seen_at"],
-                    record["match_score"],
-                    record["source"],
-                    record["media_timestamp"] if record["media_timestamp"] is not None else "",
-                ]
-            )
+        records = database.session_results(session_id)
+        try:
+            payload, content_type = build_export(format_name, session, records)
+        except ModuleNotFoundError as exc:
+            raise ValueError("Install the export dependencies with python -m pip install -r requirements.txt") from exc
         filename = re.sub(r"[^A-Za-z0-9_-]+", "_", session["title"]).strip("_") or "attendance"
         self._send_bytes(
-            output.getvalue().encode("utf-8-sig"),
-            content_type="text/csv; charset=utf-8",
-            extra_headers={"Content-Disposition": f'attachment; filename="{filename}.csv"'},
+            payload,
+            content_type=content_type,
+            extra_headers={"Content-Disposition": f'attachment; filename="{filename}.{format_name}"'},
+            cache_control="no-store",
         )
 
 

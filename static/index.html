@@ -93,8 +93,8 @@
         <div class="group-grid" id="groups-grid"></div>
         <article class="panel" id="group-members-panel">
           <div class="panel-head"><div><span class="eyebrow">SELECTED GROUP</span><h2 id="selected-group-name">Choose a group</h2><p id="selected-group-description">Open a group folder to view its registered people.</p></div><button class="icon-button hidden" id="delete-group" aria-label="Delete group"><svg><use href="#icon-trash"/></svg></button></div>
-          <div class="toolbar"><label class="search-box"><svg><use href="#icon-search"/></svg><input id="student-search" type="search" placeholder="Search by name or member ID"></label><span class="toolbar-count" id="student-count">0 people</span></div>
-          <div class="table-wrap"><table><thead><tr><th>Person</th><th>Member ID</th><th>Face templates</th><th>Added</th><th></th></tr></thead><tbody id="students-body"></tbody></table></div>
+          <div class="toolbar"><label class="search-box"><svg><use href="#icon-search"/></svg><input id="student-search" type="search" placeholder="Search by name"></label><span class="toolbar-count" id="student-count">0 people</span></div>
+          <div class="table-wrap"><table><thead><tr><th>Person</th><th>Face templates</th><th>Added</th><th></th></tr></thead><tbody id="students-body"></tbody></table></div>
           <div class="empty-state" id="students-empty"><div class="empty-icon"><svg><use href="#icon-users"/></svg></div><h3>No people in this group</h3><p>Add a person with seven guided camera photos.</p><button class="btn secondary" id="empty-add-student">Add person</button></div>
         </article>
       </section>
@@ -106,6 +106,7 @@
             <article class="panel session-setup" id="session-setup">
               <div class="panel-head"><div><span class="eyebrow">STEP 01</span><h2>Select or create a session</h2></div></div>
               <div class="session-row"><label class="field grow"><span>Existing session</span><select id="session-select"><option value="">Select a session</option></select></label><span class="or-divider">OR</span><button class="btn secondary" id="open-session-modal"><svg><use href="#icon-plus"/></svg>New session</button></div>
+              <p id="empty-session-group" class="hidden">This group is empty. <button type="button" class="text-button" id="add-session-person">Add a person</button> to start attendance.</p>
               <div class="source-heading"><span class="eyebrow">STEP 02</span><h3>Choose attendance source</h3></div>
               <div class="source-options" id="source-options">
                 <label class="source-card active"><input type="radio" name="attendance-source" value="camera" checked><svg><use href="#icon-camera"/></svg><span><strong>Live</strong><small>Real-time attendance from the camera</small></span></label>
@@ -132,7 +133,7 @@
             </article>
           </div>
           <aside class="panel attendance-feed">
-            <div class="panel-head"><div><span class="eyebrow">PRESENT</span><h2>Attendance feed</h2></div><span class="count-badge" id="live-count">0</span></div>
+            <div class="panel-head"><div><h2>Attendance feed</h2></div><span class="count-badge" id="live-count">0</span></div>
             <div class="feed-list" id="attendance-feed"><div class="feed-empty"><div class="pulse-mark"></div><strong>Ready to recognize</strong><p>Confirmed people will appear here.</p></div></div>
           </aside>
         </div>
@@ -146,8 +147,8 @@
             <div class="session-list" id="records-session-list"></div>
           </article>
           <article class="panel record-detail">
-            <div class="panel-head"><div><span class="eyebrow">DETAIL</span><h2 id="record-title">Select a session</h2><p id="record-subtitle">Attendance records will appear here.</p></div><div class="record-actions"><a class="btn secondary small hidden" id="export-records" href="#"><svg><use href="#icon-download"/></svg>Export CSV</a><button class="icon-button hidden" id="delete-session" aria-label="Delete attendance session"><svg><use href="#icon-trash"/></svg></button></div></div>
-            <div class="table-wrap"><table><thead><tr><th>Person</th><th>Member ID</th><th>First seen</th><th>Score</th></tr></thead><tbody id="records-body"></tbody></table></div>
+            <div class="panel-head"><div><h2 id="record-title">Select a session</h2><p id="record-subtitle">Attendance records will appear here.</p></div><div class="record-actions"><div class="record-actions hidden" id="record-exports"><a class="btn secondary small" id="export-records" href="#">CSV</a><a class="btn secondary small" id="export-excel" href="#">Excel</a><a class="btn secondary small" id="export-pdf" href="#">PDF</a></div><button class="icon-button hidden" id="delete-session" aria-label="Delete attendance session"><svg><use href="#icon-trash"/></svg></button></div></div>
+            <div class="table-wrap"><table><thead><tr><th>Person</th><th>Status</th><th>First seen</th><th>Source</th><th>Correction</th></tr></thead><tbody id="records-body"></tbody></table></div>
             <div class="empty-state compact" id="records-empty"><h3>No session selected</h3><p>Choose a session from the left to inspect its attendance.</p></div>
           </article>
         </div>
@@ -167,6 +168,11 @@
           <article class="panel privacy-card">
             <div class="privacy-icon"><svg><use href="#icon-shield"/></svg></div><span class="eyebrow">PRIVACY BY DESIGN</span><h2>Biometric data stays local.</h2><p>Face templates, captured enrollment images, and attendance records are stored on this computer. The application does not send camera frames to a cloud service.</p>
             <div class="privacy-points"><div><svg><use href="#icon-check"/></svg>Local model inference</div><div><svg><use href="#icon-check"/></svg>Explicit enrollment consent</div><div><svg><use href="#icon-check"/></svg>Removable person profiles</div></div>
+          </article>
+          <article class="panel privacy-card">
+            <h2>Reset</h2>
+            <p>Remove locally added people, groups, media, and attendance history. The included Volleyball Team and its video stay available.</p>
+            <button class="btn danger" id="reset-app" type="button">Reset</button>
           </article>
         </div>
       </section>
@@ -193,10 +199,8 @@
       <div class="enrollment-view active" id="enrollment-details">
         <span class="eyebrow">GUIDED ENROLLMENT</span><h2 id="enrollment-title">Create a person profile</h2><p>Choose a group and enter the person's details. The camera will guide you through seven photos.</p>
         <form id="enrollment-form">
-          <label class="field"><span>Group</span><select name="group_id" id="enrollment-group" required><option value="">Select a group</option></select></label>
+          <div class="inline-group"><label class="field grow"><span>Group</span><select name="group_id" id="enrollment-group" required><option value="">Select a group</option></select></label><button class="btn secondary" type="button" data-create-group-for="enrollment-group">New group</button></div>
           <div class="form-grid"><label class="field"><span>First name</span><input name="first_name" required autocomplete="given-name" placeholder="First name"></label><label class="field"><span>Last name</span><input name="last_name" required autocomplete="family-name" placeholder="Last name"></label></div>
-          <label class="field"><span>Member ID</span><input name="student_number" required autocomplete="off" placeholder="e.g. MEMBER-001"></label>
-          <label class="field"><span>Email <small>Optional</small></span><input name="email" type="email" autocomplete="email" placeholder="person@example.com"></label>
           <label class="consent-box"><input name="consent" type="checkbox" required><span><strong>Biometric processing consent</strong><small>I confirm that this person has agreed to local face-template storage for attendance purposes.</small></span></label>
           <div class="form-error" id="enrollment-form-error"></div>
           <button class="btn primary full" type="submit">Continue to face capture<svg><use href="#icon-arrow"/></svg></button>
@@ -237,7 +241,7 @@
       <button class="modal-close" data-close="session-modal" aria-label="Close"><svg><use href="#icon-x"/></svg></button>
       <span class="eyebrow">NEW SESSION</span><h2 id="session-modal-title">Create an attendance session</h2><p>Choose the group whose registered people should be recognized.</p>
       <form id="session-form">
-        <label class="field"><span>Attendance group</span><select name="group_id" id="session-group" required><option value="">Select a group</option></select></label>
+        <div class="inline-group"><label class="field grow"><span>Attendance group</span><select name="group_id" id="session-group" required><option value="">Select a group</option></select></label><button class="btn secondary" type="button" data-create-group-for="session-group">New group</button></div>
         <label class="field"><span>What is this attendance for?</span><input name="title" required placeholder="e.g. Weekly team practice"></label>
         <div class="form-grid"><label class="field"><span>Reference <small>Optional</small></span><input name="course_code" placeholder="Event or activity code"></label><label class="field"><span>Location <small>Optional</small></span><input name="room" placeholder="Meeting room or venue"></label></div>
         <label class="field"><span>Date</span><input name="session_date" type="date" required></label>

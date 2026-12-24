@@ -11,7 +11,8 @@ const state = {
   settings: {},
   enrollment: {
     id: null,
-    poses: ["center", "left", "right", "up", "down"],
+    poses: ["frontal_01", "left", "right", "up", "down", "frontal_02", "variation"],
+    reviewSessionId: null,
     index: 0,
     stream: null,
     active: false,
@@ -22,24 +23,25 @@ const state = {
     sessionId: null,
     source: "camera",
     stream: null,
-    objectUrl: null,
     groupId: null,
     recorder: null,
     recordingStream: null,
     recordedChunks: [],
-    active: false,
-    sending: false,
-    timer: null,
+    motion: null,
+    recognitionRequest: null,
+    ending: false,
   },
   selectedRecordSession: null,
 };
 
 const poseCopy = {
-  center: ["Look straight ahead", "Keep your face centered in the guide and hold still."],
+  frontal_01: ["Look straight ahead", "Keep your face centered in the guide and hold still."],
   left: ["Turn toward the left marker", "Move only your head, then hold the position briefly."],
   right: ["Turn toward the right marker", "Keep your face inside the guide while turning."],
   up: ["Raise your chin", "Look toward the upper marker and hold still."],
   down: ["Lower your chin", "Look toward the lower marker without leaving the guide."],
+  frontal_02: ["Look straight ahead again", "Return to the center and hold still for the second front photo."],
+  variation: ["Turn your head slightly to either side", "Keep your chin level, then hold still for the photo."],
 };
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -118,7 +120,12 @@ function closeModal(id) {
   modal.classList.remove("open");
   modal.setAttribute("aria-hidden", "true");
   if (!$(".modal-backdrop.open")) document.body.style.overflow = "";
-  if (id === "enrollment-modal") cancelEnrollment();
+  if (id === "enrollment-modal") {
+    const reviewSessionId = state.enrollment.reviewSessionId;
+    state.enrollment.reviewSessionId = null;
+    cancelEnrollment();
+    if (reviewSessionId) reviewUnknowns(reviewSessionId);
+  }
 }
 
 function navigate(route) {
@@ -359,17 +366,21 @@ function resetEnrollmentUI() {
   state.enrollment.id = null;
   state.enrollment.index = 0;
   state.enrollment.active = false;
+  $("#begin-capture").disabled = true;
+  $("#begin-capture").textContent = "Waiting for camera";
+  $(".pose-guide").classList.remove("accepted");
   updatePoseUI();
 }
 
-function showEnrollment() {
+function showEnrollment(groupId = state.selectedGroupId) {
   if (!state.health?.face_models_ready) {
     toast("Face engine unavailable", state.health?.model_error || "The face models are not ready.");
     return;
   }
   resetEnrollmentUI();
   populateGroupSelects();
-  if (state.selectedGroupId) $("#enrollment-group").value = state.selectedGroupId;
+  if (groupId) $("#enrollment-group").value = groupId;
+  $("#enrollment-group").disabled = false;
   openModal("enrollment-modal");
 }
 
@@ -377,10 +388,17 @@ async function startEnrollment(event) {
   event.preventDefault();
   const form = event.currentTarget;
   const data = Object.fromEntries(new FormData(form).entries());
+  data.group_id = form.elements.group_id.value;
+  const submit = $("button[type=submit]", form);
+  submit.disabled = true;
   data.consent = Boolean(form.elements.consent.checked);
   $("#enrollment-form-error").textContent = "";
   try {
     const result = await api("/api/enrollment/start", { method: "POST", body: data });
+    if (!$("#enrollment-modal").classList.contains("open")) {
+      await api("/api/enrollment/cancel", { method: "POST", body: { enrollment_id: result.enrollment_id } });
+      return;
+    }
     state.enrollment.id = result.enrollment_id;
     state.enrollment.poses = result.poses;
     state.enrollment.index = 0;
@@ -391,24 +409,40 @@ async function startEnrollment(event) {
     $('[data-progress="capture"]').classList.add("active");
     await startEnrollmentCamera();
   } catch (error) { $("#enrollment-form-error").textContent = error.message; }
+  finally { submit.disabled = false; }
 }
 
 async function startEnrollmentCamera() {
+  const enrollmentId = state.enrollment.id;
+  if (!enrollmentId) return;
+  $("#begin-capture").disabled = true;
+  $("#begin-capture").textContent = "Waiting for camera";
   try {
-    state.enrollment.stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" }, audio: false });
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" }, audio: false });
+    if (enrollmentId !== state.enrollment.id) {
+      stopStream(stream);
+      return;
+    }
+    state.enrollment.stream = stream;
     const video = $("#enrollment-video");
     video.srcObject = state.enrollment.stream;
     await video.play();
-    $("#enrollment-status").textContent = "Camera ready. Begin when your face is centered.";
-    $("#begin-capture").disabled = false;
+    if (enrollmentId !== state.enrollment.id) return;
+    $("#enrollment-status").textContent = "Follow the pose guide. Photos are captured automatically.";
+    beginGuidedCapture();
   } catch (error) {
+    if (enrollmentId !== state.enrollment.id) return;
+    stopStream(state.enrollment.stream);
+    state.enrollment.stream = null;
     $("#enrollment-status").textContent = "Camera access is required for enrollment";
+    $("#begin-capture").textContent = "Retry camera";
+    $("#begin-capture").disabled = false;
     toast("Camera unavailable", "Allow camera access in your browser and try again.");
   }
 }
 
 function updatePoseUI() {
-  const pose = state.enrollment.poses[state.enrollment.index] || "center";
+  const pose = state.enrollment.poses[state.enrollment.index] || "frontal_01";
   $("#pose-title").textContent = poseCopy[pose][0];
   $("#pose-instruction").textContent = poseCopy[pose][1];
   $$(".pose-item").forEach((item, index) => {
@@ -417,7 +451,7 @@ function updatePoseUI() {
   });
   const marker = $("#direction-marker");
   marker.className = "direction-marker";
-  if (pose !== "center") marker.classList.add(pose);
+  if (["left", "right", "up", "down"].includes(pose)) marker.classList.add(pose);
 }
 
 function captureFrame(video, canvas, maxWidth = 800, mirror = true) {
@@ -443,7 +477,7 @@ function beginGuidedCapture() {
   state.enrollment.active = true;
   $("#begin-capture").disabled = true;
   $("#begin-capture").textContent = "Guided capture in progress";
-  enrollmentCaptureLoop();
+  state.enrollment.timer = setTimeout(enrollmentCaptureLoop, 450);
 }
 
 async function enrollmentCaptureLoop() {
@@ -453,13 +487,19 @@ async function enrollmentCaptureLoop() {
     return;
   }
   state.enrollment.sending = true;
+  const enrollmentId = state.enrollment.id;
   try {
     const pose = state.enrollment.poses[state.enrollment.index];
     const frame = captureFrame($("#enrollment-video"), $("#enrollment-canvas"));
-    const result = await api("/api/enrollment/capture", { method: "POST", body: { enrollment_id: state.enrollment.id, pose, frame } });
+    const result = await api("/api/enrollment/capture", { method: "POST", body: { enrollment_id: enrollmentId, pose, frame } });
+    if (enrollmentId !== state.enrollment.id) return;
     $("#enrollment-status").textContent = result.message;
     if (result.quality) updateQuality(result.quality);
     if (result.accepted) {
+      $(".pose-guide").classList.add("accepted");
+      await new Promise(resolve => setTimeout(resolve, 600));
+      if (enrollmentId !== state.enrollment.id) return;
+      $(".pose-guide").classList.remove("accepted");
       state.enrollment.index += 1;
       updatePoseUI();
       if (state.enrollment.index >= state.enrollment.poses.length) {
@@ -467,14 +507,15 @@ async function enrollmentCaptureLoop() {
         await finishEnrollment();
         return;
       }
-      await new Promise(resolve => setTimeout(resolve, 700));
     }
   } catch (error) {
-    $("#enrollment-status").textContent = error.message;
+    if (enrollmentId === state.enrollment.id) $("#enrollment-status").textContent = error.message;
   } finally {
     state.enrollment.sending = false;
   }
-  if (state.enrollment.active) state.enrollment.timer = setTimeout(enrollmentCaptureLoop, 480);
+  if (state.enrollment.active && enrollmentId === state.enrollment.id) {
+    state.enrollment.timer = setTimeout(enrollmentCaptureLoop, 240);
+  }
 }
 
 function updateQuality(quality) {
@@ -485,23 +526,29 @@ function updateQuality(quality) {
 }
 
 async function finishEnrollment() {
+  const enrollmentId = state.enrollment.id;
+  if (!enrollmentId) return;
+  $("#begin-capture").disabled = true;
   $("#enrollment-status").textContent = "Saving secure face templates";
   try {
-    const result = await api("/api/enrollment/finish", { method: "POST", body: { enrollment_id: state.enrollment.id } });
+    const result = await api("/api/enrollment/finish", { method: "POST", body: { enrollment_id: enrollmentId } });
+    if (enrollmentId !== state.enrollment.id) return;
     stopStream(state.enrollment.stream);
     state.enrollment.stream = null;
     $("#enrollment-capture-view").classList.remove("active");
     $("#enrollment-complete").classList.add("active");
     $('[data-progress="capture"]').classList.remove("active"); $('[data-progress="capture"]').classList.add("done");
     $('[data-progress="complete"]').classList.add("active");
-    $("#complete-copy").textContent = `${result.student.full_name} has five local face templates and is ready for attendance.`;
+    $("#complete-copy").textContent = `${result.student.full_name} has seven local face templates and is ready for attendance.`;
+    $("#enrollment-complete [data-close]").textContent = state.enrollment.reviewSessionId ? "Return to review" : "Return to group";
     state.enrollment.id = null;
     toast("Enrollment complete", `${result.student.full_name} is ready for recognition.`);
     await Promise.all([loadGroups(), loadDashboard()]);
   } catch (error) {
+    if (enrollmentId !== state.enrollment.id) return;
     $("#enrollment-status").textContent = error.message;
-    state.enrollment.active = true;
-    state.enrollment.index = Math.max(0, state.enrollment.poses.length - 1);
+    $("#begin-capture").textContent = "Retry saving";
+    $("#begin-capture").disabled = false;
   }
 }
 
@@ -510,10 +557,11 @@ async function cancelEnrollment() {
   state.enrollment.active = false;
   stopStream(state.enrollment.stream);
   state.enrollment.stream = null;
-  if (state.enrollment.id) {
-    try { await api("/api/enrollment/cancel", { method: "POST", body: { enrollment_id: state.enrollment.id } }); } catch (_) { }
-  }
+  const enrollmentId = state.enrollment.id;
   state.enrollment.id = null;
+  if (enrollmentId) {
+    try { await api("/api/enrollment/cancel", { method: "POST", body: { enrollment_id: enrollmentId } }); } catch (_) { }
+  }
 }
 
 function showSessionModal() {
@@ -601,6 +649,7 @@ async function prepareAttendance() {
 }
 
 async function startAttendanceCamera() {
+  const sessionId = state.attendance.sessionId;
   try {
     $(".camera-surface").className = "camera-surface";
     $("#attendance-image").classList.add("hidden");
@@ -610,15 +659,23 @@ async function startAttendanceCamera() {
     $("#camera-placeholder .camera-loader").classList.remove("hidden");
     $("#camera-placeholder strong").textContent = "Preparing the camera";
     $("#camera-placeholder span").textContent = "Allow camera access when your browser asks.";
-    state.attendance.stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" }, audio: false });
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" }, audio: false });
+    if (state.attendance.sessionId !== sessionId || state.attendance.ending) {
+      stopStream(stream);
+      return;
+    }
+    state.attendance.stream = stream;
     const video = $("#attendance-video");
     video.srcObject = state.attendance.stream;
     await video.play();
+    if (state.attendance.stream !== stream || state.attendance.ending) return;
     $("#camera-placeholder").classList.add("hidden");
     $("#camera-status").textContent = "Scanning for enrolled faces";
-    state.attendance.active = true;
-    recognitionLoop();
+    startAttendanceMotion(video);
   } catch (error) {
+    if (state.attendance.sessionId !== sessionId || state.attendance.ending) return;
+    stopStream(state.attendance.stream);
+    state.attendance.stream = null;
     $("#camera-placeholder strong").textContent = "Camera access unavailable";
     $("#camera-placeholder span").textContent = "Allow camera access, then change session and try again.";
     toast("Camera unavailable", error.message);
@@ -668,7 +725,7 @@ async function refreshMediaLibrary(kind) {
         : `<button class="icon-button delete-media" aria-label="Delete saved media"><svg><use href="#icon-trash"/></svg></button>`;
       return `<div class="media-item" data-media-id="${item.id}">
         <span class="media-item-icon"><svg><use href="#${icon}"/></svg></span>
-        <span><strong>${escapeHtml(item.name)}</strong><small>${formatBytes(item.size_bytes)}${item.is_builtin ? " · Included demo" : " · Saved locally"}</small></span>
+        <span><strong>${escapeHtml(item.name)}</strong><small>${formatBytes(item.size_bytes)} · Saved locally</small></span>
         <button class="btn secondary use-media" data-url="${escapeHtml(item.url)}" data-name="${escapeHtml(item.name)}">Use</button>
         ${deleteButton}
       </div>`;
@@ -711,8 +768,7 @@ async function deleteSavedMedia(event) {
 
 async function startVideoRecording() {
   try {
-    clearTimeout(state.attendance.timer);
-    state.attendance.active = false;
+    stopAttendanceMotion();
     const currentVideo = $("#attendance-video");
     currentVideo.pause();
     currentVideo.srcObject = null;
@@ -761,8 +817,6 @@ async function finishVideoRecording() {
 
 async function startPhotoCapture() {
   try {
-    clearTimeout(state.attendance.timer);
-    state.attendance.active = false;
     state.attendance.recordingStream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" }, audio: false });
     const video = $("#attendance-video");
     $(".camera-surface").className = "camera-surface";
@@ -798,29 +852,29 @@ async function captureAndSavePhoto() {
   } catch (error) { toast("Photo could not be saved", error.message); }
 }
 
-async function loadAttendanceVideo(url, label, objectUrl = null) {
-  clearTimeout(state.attendance.timer);
-  state.attendance.active = false;
-  if (state.attendance.objectUrl) URL.revokeObjectURL(state.attendance.objectUrl);
-  state.attendance.objectUrl = objectUrl;
+async function loadAttendanceVideo(url, label) {
+  if (!state.attendance.sessionId || state.attendance.ending || state.attendance.recorder) return;
+  stopAttendanceMotion();
   const video = $("#attendance-video");
+  video.pause();
   video.srcObject = null;
   video.src = url;
   video.muted = true;
-  video.onended = () => {
-    state.attendance.active = false;
-    $("#camera-status").textContent = "Video scan complete. End the session to review results.";
-    $("#toggle-playback").classList.add("hidden");
-  };
+  $(".camera-surface").className = "camera-surface recorded buffered";
+  $("#camera-placeholder").classList.remove("hidden");
+  $("#camera-placeholder strong").textContent = "Preparing video";
+  $("#camera-placeholder span").textContent = "Syncing face boxes with playback.";
+  $("#camera-status").textContent = `Preparing ${label}`;
+  const motion = startAttendanceMotion(video, $("#attendance-preview"));
   try {
     await video.play();
-    $("#camera-placeholder").classList.add("hidden");
+    if (state.attendance.motion !== motion) return;
     $("#toggle-playback").classList.remove("hidden");
     $("#toggle-playback").textContent = "Pause video";
-    $("#camera-status").textContent = `Processing ${label} at 3 frames per second`;
-    state.attendance.active = true;
-    recognitionLoop();
   } catch (error) {
+    if (state.attendance.motion !== motion) return;
+    stopAttendanceMotion();
+    await setupMediaSource("video");
     toast("Video could not start", error.message);
   }
 }
@@ -864,47 +918,70 @@ async function processAttendancePhotoSource(url, label) {
   }
 }
 
-async function recognitionLoop() {
-  if (!state.attendance.active || !state.attendance.sessionId) return;
-  if (state.attendance.sending) {
-    state.attendance.timer = setTimeout(recognitionLoop, 200);
-    return;
-  }
-  state.attendance.sending = true;
+function startAttendanceMotion(video, preview = null) {
+  const motion = new AttendanceMotion(video, preview, recognizeMotionFrame, faces => {
+    if (preview) $("#camera-placeholder").classList.add("hidden");
+    const width = Math.min(720, video.videoWidth);
+    const height = Math.round(video.videoHeight * width / video.videoWidth);
+    drawRecognition(faces.map(face => ({
+      ...face,
+      box: { x: face.box.x * width, y: face.box.y * height, width: face.box.width * width, height: face.box.height * height },
+    })), width, height);
+    $("#fps-label").textContent = `${faces.length} face${faces.length === 1 ? "" : "s"}`;
+  }, () => {
+    $("#camera-status").textContent = "Video scan complete. End the session to review results.";
+    $("#toggle-playback").classList.add("hidden");
+  });
+  state.attendance.motion = motion;
+  return motion;
+}
+
+function stopAttendanceMotion() {
+  state.attendance.motion?.stop();
+  state.attendance.motion = null;
+  $(".camera-surface").classList.remove("buffered");
+  $("#toggle-playback").classList.add("hidden");
+  $("#fps-label").textContent = "0 faces";
+  const overlay = $("#attendance-overlay");
+  overlay.getContext("2d").clearRect(0, 0, overlay.width, overlay.height);
+  const preview = $("#attendance-preview");
+  preview.getContext("2d").clearRect(0, 0, preview.width, preview.height);
+}
+
+async function recognizeMotionFrame(motion, sample) {
+  if (state.attendance.recognitionRequest) return;
   try {
+    const { sessionId, source } = state.attendance;
     const canvas = $("#attendance-capture");
-    const video = $("#attendance-video");
-    if (state.attendance.source === "video" && (video.paused || video.ended)) {
-      state.attendance.sending = false;
-      if (state.attendance.active) state.attendance.timer = setTimeout(recognitionLoop, 250);
-      return;
-    }
-    const frame = captureFrame(video, canvas, 960, state.attendance.source === "camera");
-    const result = await api("/api/recognize", { method: "POST", body: {
-      session_id: state.attendance.sessionId,
-      source: state.attendance.source,
-      media_timestamp: state.attendance.source === "video" ? video.currentTime : null,
+    const frame = captureFrame(motion.video, canvas, source === "video" ? 960 : 720, source === "camera");
+    const { width, height } = canvas;
+    state.attendance.recognitionRequest = api("/api/recognize", { method: "POST", body: {
+      session_id: sessionId,
+      source,
+      media_timestamp: source === "video" ? sample.time : null,
       frame,
     } });
-    drawRecognition(result.faces, canvas.width, canvas.height);
+    const result = await state.attendance.recognitionRequest;
+    if (state.attendance.motion !== motion) return;
+    motion.accept(sample, result.faces, width, height);
     renderAttendanceFeed(result.attendance);
-    $("#fps-label").textContent = `${result.faces.length} face${result.faces.length === 1 ? "" : "s"}`;
     $("#camera-status").textContent = result.faces.length ? "Verifying identities across frames" : "Scanning for enrolled faces";
     result.events.forEach(event => {
       if (event.type === "attendance_recorded") toast("Attendance recorded", `${event.record.full_name} was confirmed.`);
     });
   } catch (error) {
-    $("#camera-status").textContent = error.message;
+    if (state.attendance.motion === motion) $("#camera-status").textContent = error.message;
   } finally {
-    state.attendance.sending = false;
+    state.attendance.recognitionRequest = null;
   }
-  const delay = state.attendance.source === "video" ? 330 : Number(state.settings.camera_interval_ms || 420);
-  if (state.attendance.active) state.attendance.timer = setTimeout(recognitionLoop, delay);
 }
 
 function drawRecognition(faces, width, height) {
   const canvas = $("#attendance-overlay");
-  canvas.width = width; canvas.height = height;
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width;
+    canvas.height = height;
+  }
   const context = canvas.getContext("2d");
   context.clearRect(0, 0, width, height);
   context.lineWidth = Math.max(2, width / 360);
@@ -938,9 +1015,10 @@ function renderAttendanceFeed(records) {
 }
 
 async function endAttendance(changeOnly = false) {
+  if (state.attendance.ending) return;
+  state.attendance.ending = true;
   const sessionId = state.attendance.sessionId;
-  clearTimeout(state.attendance.timer);
-  state.attendance.active = false;
+  stopAttendanceMotion();
   stopStream(state.attendance.stream);
   state.attendance.stream = null;
   if (state.attendance.recorder?.state === "recording") {
@@ -956,13 +1034,13 @@ async function endAttendance(changeOnly = false) {
   attendanceVideo.srcObject = null;
   attendanceVideo.removeAttribute("src");
   attendanceVideo.load();
-  if (state.attendance.objectUrl) URL.revokeObjectURL(state.attendance.objectUrl);
-  state.attendance.objectUrl = null;
+  await state.attendance.recognitionRequest?.catch(() => {});
   if (sessionId) {
     try { await api(`/api/sessions/${sessionId}/stop`, { method: "POST", body: {} }); } catch (error) { toast("Session update failed", error.message); }
   }
   state.attendance.sessionId = null;
   state.attendance.groupId = null;
+  state.attendance.ending = false;
   $("#camera-stage").classList.add("hidden");
   $("#session-setup").classList.remove("hidden");
   $("#camera-placeholder").classList.remove("hidden");
@@ -988,12 +1066,12 @@ async function reviewUnknowns(sessionId) {
       session?.group_id ? api(`/api/students?group_id=${session.group_id}`) : Promise.resolve({ students: [] }),
     ]);
     if (!result.unknowns.length) return;
-    renderUnknownReview(result.unknowns, peopleResult.students);
+    renderUnknownReview(result.unknowns, peopleResult.students, session);
     openModal("unknown-review-modal");
   } catch (error) { toast("Unknown review unavailable", error.message); }
 }
 
-function renderUnknownReview(unknowns, people = []) {
+function renderUnknownReview(unknowns, people = [], session = null) {
   const list = $("#unknown-review-list");
   if (!unknowns.length) {
     list.innerHTML = `<div class="unknown-empty">Every temporary identity has been reviewed.</div>`;
@@ -1005,11 +1083,17 @@ function renderUnknownReview(unknowns, people = []) {
       ${item.sample_image ? `<img src="${escapeHtml(item.sample_image)}" alt="${escapeHtml(item.label)}">` : `<div class="unknown-thumb"></div>`}
       <div><strong>${escapeHtml(item.label)}</strong><small>${item.hit_count} sightings · ${item.sample_count} review samples</small><small>${item.media_timestamp != null ? `Video time ${Number(item.media_timestamp).toFixed(1)} s` : escapeHtml(item.source)}</small></div>
       <select aria-label="Match to enrolled person"><option value="">Select an existing person</option>${studentOptions}</select>
-      <div class="unknown-actions"><button class="btn secondary unknown-match">Match</button><button class="btn secondary unknown-register" ${item.sample_count < 3 ? "disabled" : ""}>Register new</button><button class="btn secondary unknown-ignore">Ignore</button></div>
+      <div class="unknown-actions"><button class="btn secondary unknown-match">Match</button><button class="btn secondary unknown-register" ${session?.group_id ? "" : "disabled"}>Enroll with camera</button><button class="btn secondary unknown-ignore">Ignore</button></div>
     </article>`).join("");
   $$(".unknown-match", list).forEach(button => button.addEventListener("click", matchUnknown));
   $$(".unknown-ignore", list).forEach(button => button.addEventListener("click", ignoreUnknown));
-  $$(".unknown-register", list).forEach(button => button.addEventListener("click", openUnknownRegistration));
+  $$(".unknown-register", list).forEach(button => button.addEventListener("click", () => {
+    showEnrollment(session.group_id);
+    if (!$("#enrollment-modal").classList.contains("open")) return;
+    state.enrollment.reviewSessionId = session.id;
+    $("#enrollment-group").disabled = true;
+    closeModal("unknown-review-modal");
+  }));
 }
 
 function removeUnknownCard(card) {
@@ -1039,33 +1123,6 @@ async function ignoreUnknown(event) {
   } catch (error) { toast("Could not ignore identity", error.message); }
 }
 
-function openUnknownRegistration(event) {
-  const card = event.currentTarget.closest(".unknown-card");
-  const form = $("#unknown-register-form");
-  form.reset();
-  form.elements.track_id.value = card.dataset.trackId;
-  form.elements.mark_present.checked = true;
-  $("#unknown-register-error").textContent = "";
-  openModal("unknown-register-modal");
-}
-
-async function registerUnknown(event) {
-  event.preventDefault();
-  const form = event.currentTarget;
-  const data = Object.fromEntries(new FormData(form).entries());
-  const trackId = data.track_id;
-  data.consent = form.elements.consent.checked;
-  data.mark_present = form.elements.mark_present.checked;
-  try {
-    const result = await api(`/api/unknowns/${trackId}/register`, { method: "POST", body: data });
-    closeModal("unknown-register-modal");
-    const card = $(`.unknown-card[data-track-id="${trackId}"]`);
-    if (card) removeUnknownCard(card);
-    await loadGroups();
-    toast("Profile registered", `${result.student.full_name} is ready for future recognition.`);
-  } catch (error) { $("#unknown-register-error").textContent = error.message; }
-}
-
 function stopStream(stream) {
   if (stream) stream.getTracks().forEach(track => track.stop());
 }
@@ -1090,10 +1147,13 @@ function bindEvents() {
   $("#add-group").addEventListener("click", showGroupModal);
   $("#group-form").addEventListener("submit", createGroup);
   $("#delete-group").addEventListener("click", deleteSelectedGroup);
-  ["#add-student", "#empty-add-student", "#dashboard-add-student"].forEach(selector => $(selector).addEventListener("click", showEnrollment));
+  ["#add-student", "#empty-add-student", "#dashboard-add-student"].forEach(selector => $(selector).addEventListener("click", () => showEnrollment()));
   $("#student-search").addEventListener("input", event => renderStudents(event.target.value));
   $("#enrollment-form").addEventListener("submit", startEnrollment);
-  $("#begin-capture").addEventListener("click", beginGuidedCapture);
+  $("#begin-capture").addEventListener("click", () => {
+    if (state.enrollment.index === state.enrollment.poses.length) finishEnrollment();
+    else startEnrollmentCamera();
+  });
   $("#cancel-enrollment").addEventListener("click", () => closeModal("enrollment-modal"));
   ["#open-session-modal", "#records-new-session"].forEach(selector => $(selector).addEventListener("click", showSessionModal));
   $("#session-form").addEventListener("submit", createSession);
@@ -1120,14 +1180,21 @@ function bindEvents() {
   });
   $("#toggle-playback").addEventListener("click", async () => {
     const video = $("#attendance-video");
-    if (video.paused) { await video.play(); $("#toggle-playback").textContent = "Pause video"; }
-    else { video.pause(); $("#toggle-playback").textContent = "Resume video"; }
+    if (video.ended) return;
+    if (video.paused) {
+      try {
+        await video.play();
+        $("#toggle-playback").textContent = "Pause video";
+      } catch (error) { toast("Video could not resume", error.message); }
+    } else {
+      video.pause();
+      $("#toggle-playback").textContent = "Resume video";
+    }
   });
   $("#stop-attendance").addEventListener("click", () => endAttendance(false));
   $("#reset-camera").addEventListener("click", () => endAttendance(true));
   $("#delete-session").addEventListener("click", deleteSelectedSession);
   $("#settings-form").addEventListener("submit", saveSettings);
-  $("#unknown-register-form").addEventListener("submit", registerUnknown);
   $("#recognition-threshold").addEventListener("input", event => { $("#threshold-output").textContent = Number(event.target.value).toFixed(2); });
   $("#recognition-margin").addEventListener("input", event => { $("#margin-output").textContent = Number(event.target.value).toFixed(2); });
   $$('[data-close]').forEach(button => button.addEventListener("click", () => closeModal(button.dataset.close)));
@@ -1137,7 +1204,7 @@ function bindEvents() {
     stopStream(state.enrollment.stream);
     stopStream(state.attendance.stream);
     stopStream(state.attendance.recordingStream);
-    if (state.attendance.objectUrl) URL.revokeObjectURL(state.attendance.objectUrl);
+    state.attendance.motion?.stop();
   });
 }
 

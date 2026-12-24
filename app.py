@@ -76,11 +76,15 @@ class AppHandler(BaseHTTPRequestHandler):
         status: int = HTTPStatus.OK,
         content_type: str = "application/octet-stream",
         extra_headers: dict[str, str] | None = None,
+        *,
+        cache_control: str | None = None,
     ) -> None:
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(payload)))
-        self.send_header("Cache-Control", "no-store" if content_type.startswith("application/json") else "public, max-age=300")
+        if cache_control is None:
+            cache_control = "no-store" if content_type.startswith("application/json") else "public, max-age=300"
+        self.send_header("Cache-Control", cache_control)
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "DENY")
         if extra_headers:
@@ -199,8 +203,18 @@ class AppHandler(BaseHTTPRequestHandler):
         if file_path is None:
             self._send_json({"error": "File not found"}, HTTPStatus.NOT_FOUND)
             return
-        content_type = mimetypes.guess_type(file_path.name)[0] or "application/octet-stream"
-        self._send_bytes(file_path.read_bytes(), content_type=content_type)
+        frontend_types = {
+            ".html": "text/html; charset=utf-8",
+            ".css": "text/css; charset=utf-8",
+            ".js": "text/javascript; charset=utf-8",
+        }
+        frontend_type = frontend_types.get(file_path.suffix.lower()) if root == STATIC_DIR else None
+        content_type = frontend_type or mimetypes.guess_type(file_path.name)[0] or "application/octet-stream"
+        self._send_bytes(
+            file_path.read_bytes(),
+            content_type=content_type,
+            cache_control="no-store" if frontend_type else None,
+        )
 
     def _serve_video(self, file_path: Path, content_type: str = "video/mp4") -> None:
         if not file_path.is_file():

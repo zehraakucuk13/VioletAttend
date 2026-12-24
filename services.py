@@ -16,7 +16,7 @@ from database import Database
 from face_engine import FaceEngine
 
 
-POSES = ("center", "left", "right", "up", "down")
+POSES = ("frontal_01", "left", "right", "up", "down", "frontal_02", "variation")
 
 
 class EnrollmentManager:
@@ -55,6 +55,7 @@ class EnrollmentManager:
                 },
                 "consent_at": datetime.now().astimezone().isoformat(timespec="seconds"),
                 "captures": {},
+                "pending_pose": None,
                 "created_monotonic": time.monotonic(),
             }
         return {"enrollment_id": enrollment_id, "poses": list(POSES)}
@@ -66,7 +67,11 @@ class EnrollmentManager:
             item = self._items.get(enrollment_id)
             if item is None:
                 raise ValueError("Enrollment session expired")
-            center_metrics = item["captures"].get("center", {}).get("metrics")
+            if pose in item["captures"]:
+                return {"accepted": True, "message": "Pose captured"}
+            if pose != POSES[len(item["captures"])]:
+                raise ValueError("Follow the enrollment poses in order")
+            center_metrics = item["captures"].get("frontal_01", {}).get("metrics")
             baseline = dict(center_metrics) if center_metrics else None
             if baseline and "left" in item["captures"]:
                 baseline["left_delta"] = (
@@ -78,19 +83,23 @@ class EnrollmentManager:
                 )
         frame = self.face_engine.decode_data_url(frame_data)
         result = self.face_engine.capture_enrollment(frame, pose, baseline)
-        if result.get("accepted"):
-            capture = {
-                "embedding": result.pop("embedding"),
-                "jpeg": self.face_engine.encode_jpeg(result.pop("aligned")),
-                "metrics": result["metrics"],
-                "quality": result["quality"],
-            }
-            with self._lock:
-                item = self._items.get(enrollment_id)
-                if item is None:
-                    raise ValueError("Enrollment session expired")
-                item["captures"][pose] = capture
-                result["captured_poses"] = list(item["captures"])
+        with self._lock:
+            item = self._items.get(enrollment_id)
+            if item is None:
+                raise ValueError("Enrollment session expired")
+            previous_pose = item["pending_pose"]
+            item["pending_pose"] = pose if result["accepted"] else None
+            if result["accepted"]:
+                embedding, aligned = result.pop("embedding"), result.pop("aligned")
+                if previous_pose != pose:
+                    result.update(accepted=False, message="Hold this pose briefly")
+                elif pose not in item["captures"]:
+                    item["captures"][pose] = {
+                        "embedding": embedding,
+                        "jpeg": self.face_engine.encode_jpeg(aligned),
+                        "metrics": result["metrics"],
+                    }
+                    item["pending_pose"] = None
         return result
 
     def finish(self, enrollment_id: str) -> dict[str, Any]:
@@ -101,15 +110,17 @@ class EnrollmentManager:
             missing = [pose for pose in POSES if pose not in item["captures"]]
             if missing:
                 raise ValueError(f"Missing enrollment poses: {', '.join(missing)}")
-            item = self._items.pop(enrollment_id)
+            if item.get("finishing"):
+                raise ValueError("The profile is already being saved")
+            item["finishing"] = True
         public_id = uuid.uuid4().hex
         relative_dir = Path("faces") / public_id
         output_dir = self.data_dir / relative_dir
-        output_dir.mkdir(parents=True, exist_ok=False)
         try:
+            output_dir.mkdir(parents=True, exist_ok=False)
             for pose in POSES:
                 (output_dir / f"{pose}.jpg").write_bytes(item["captures"][pose]["jpeg"])
-            profile_image = str(relative_dir / "center.jpg").replace("\\", "/")
+            profile_image = str(relative_dir / "frontal_01.jpg").replace("\\", "/")
             student = self.database.create_student(
                 public_id=public_id,
                 profile_image=profile_image,
@@ -120,10 +131,14 @@ class EnrollmentManager:
                 ],
                 **item["details"],
             )
-            return student
         except Exception:
             shutil.rmtree(output_dir, ignore_errors=True)
+            with self._lock:
+                item["finishing"] = False
             raise
+        with self._lock:
+            self._items.pop(enrollment_id, None)
+        return student
 
     def cancel(self, enrollment_id: str) -> None:
         with self._lock:

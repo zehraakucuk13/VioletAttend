@@ -174,7 +174,7 @@ class FaceEngine:
     ) -> tuple[bool, str]:
         yaw = metrics["yaw"]
         pitch = metrics["pitch"]
-        if expected_pose == "center":
+        if expected_pose in {"center", "frontal_01"}:
             if abs(yaw) > 0.20:
                 return False, "Face the camera directly"
             return True, "Centered"
@@ -182,18 +182,22 @@ class FaceEngine:
             return False, "Capture the centered pose first"
         yaw_delta = yaw - baseline["yaw"]
         pitch_delta = pitch - baseline["pitch"]
-        # Mirroring and camera drivers can reverse angle signs. The first pose in
-        # each axis establishes the sign; the opposite pose must cross the
-        # centered baseline in the other direction.
+        if expected_pose == "frontal_02":
+            aligned = abs(yaw) <= 0.20 and abs(yaw_delta) < 0.07 and abs(pitch_delta) < 0.055
+            return aligned, "Face straight ahead again and hold still"
+        if expected_pose == "variation":
+            angled = 0.035 < abs(yaw_delta) < 0.38
+            return angled, "Turn your head slightly to either side"
+        # Enrollment frames use the same mirror orientation as the on-screen guide.
         left_delta = baseline.get("left_delta")
         up_delta = baseline.get("up_delta")
         tests = {
-            "left": (abs(yaw_delta) > 0.085, "Turn a little further toward the left marker"),
+            "left": (yaw_delta < -0.085, "Turn a little further toward the left marker"),
             "right": (
                 abs(yaw_delta) > 0.085 and left_delta is not None and yaw_delta * left_delta < 0,
                 "Turn through the center and further toward the right marker",
             ),
-            "up": (abs(pitch_delta) > 0.045, "Raise your chin a little further"),
+            "up": (pitch_delta < -0.045, "Raise your chin a little further"),
             "down": (
                 abs(pitch_delta) > 0.045 and up_delta is not None and pitch_delta * up_delta < 0,
                 "Move through the center and lower your chin further",

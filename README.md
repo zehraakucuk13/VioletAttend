@@ -7,9 +7,9 @@ The application detects and aligns faces with OpenCV YuNet, creates 128-dimensio
 ## Product workflows
 
 - **Group folders:** create separate reusable groups and open each folder to manage its people.
-- **Guided enrollment:** capture center, left, right, up, and down views with pose and image-quality validation.
-- **Live:** start the webcam and confirm identities across consecutive frames.
-- **Video:** record a video, choose a file, or reuse a video saved for the selected group.
+- **Guided enrollment:** capture two front photos, left, right, up, down, and an alternate angle. The camera guide turns green after each accepted photo.
+- **Live:** start the webcam and confirm identities across consecutive recognition frames while the face boxes track motion between results.
+- **Video:** record a video, choose a file, or reuse a saved video. A short playback buffer keeps the face boxes synchronized with the video.
 - **Photo:** take a photo, choose a file, or reuse a photo saved for the selected group.
 - **Media library:** uploaded and captured media is stored locally and can be reused or deleted.
 - **Unknown review:** repeated unknown faces receive temporary labels such as `Unknown #1`; they are never marked present automatically.
@@ -58,8 +58,8 @@ Open `http://127.0.0.1:8765` if the browser does not open automatically.
 
 1. Open **Groups & people** and create a new group folder.
 2. Choose **Add person** and register each person with a unique member ID.
-3. Follow the five prompts: center, left, right, up, and down.
-4. Create a session for that group and select **Live camera**.
+3. Follow the seven camera prompts. Each photo is captured automatically once the pose is held.
+4. Create a session for that group and select **Live**.
 5. Stand in view together. Each person is recorded once after multi-frame confirmation.
 
 ### Video and photo alternatives
@@ -71,9 +71,9 @@ For a live-like demo without depending on the room setup, use **Record video** o
 - An unknown face is never registered or marked present automatically.
 - A temporary identity is offered for review only after it is observed in at least five frames.
 - The system retains at most three distinct review samples for that identity.
-- At session end, the operator may **Ignore**, **Match** to a person in that group, or **Register new**.
-- Registration from review requires three samples and explicit biometric consent.
-- The operator chooses whether the new person is marked present in the current session or used only in future sessions.
+- At session end, the operator may **Ignore**, **Match** to a person in that group, or **Enroll with camera**.
+- Camera enrollment collects seven photos and requires explicit biometric consent.
+- After enrollment, the operator can match the sighting to the new profile to mark them present in that session.
 - Ignored and unconfirmed temporary crops are removed from local storage.
 
 For academic evaluation, do not register a person from the test video and then count recognition of the same frames as independent test accuracy.

@@ -95,7 +95,7 @@
           <div class="panel-head"><div><span class="eyebrow">SELECTED GROUP</span><h2 id="selected-group-name">Choose a group</h2><p id="selected-group-description">Open a group folder to view its registered people.</p></div><button class="icon-button hidden" id="delete-group" aria-label="Delete group"><svg><use href="#icon-trash"/></svg></button></div>
           <div class="toolbar"><label class="search-box"><svg><use href="#icon-search"/></svg><input id="student-search" type="search" placeholder="Search by name or member ID"></label><span class="toolbar-count" id="student-count">0 people</span></div>
           <div class="table-wrap"><table><thead><tr><th>Person</th><th>Member ID</th><th>Face templates</th><th>Added</th><th></th></tr></thead><tbody id="students-body"></tbody></table></div>
-          <div class="empty-state" id="students-empty"><div class="empty-icon"><svg><use href="#icon-users"/></svg></div><h3>No people in this group</h3><p>Run the guided five-pose capture to add the first person.</p><button class="btn secondary" id="empty-add-student">Add person</button></div>
+          <div class="empty-state" id="students-empty"><div class="empty-icon"><svg><use href="#icon-users"/></svg></div><h3>No people in this group</h3><p>Add a person with seven guided camera photos.</p><button class="btn secondary" id="empty-add-student">Add person</button></div>
         </article>
       </section>
 
@@ -117,6 +117,7 @@
             <article class="camera-stage hidden" id="camera-stage">
               <div class="camera-surface">
                 <video id="attendance-video" playsinline muted></video>
+                <canvas id="attendance-preview" aria-hidden="true"></canvas>
                 <img id="attendance-image" class="hidden" alt="Selected attendance source">
                 <canvas id="attendance-overlay"></canvas>
                 <div class="camera-placeholder" id="camera-placeholder"><div class="camera-loader"></div><strong>Preparing the camera</strong><span>Allow camera access when your browser asks.</span></div>
@@ -178,7 +179,7 @@
       <span class="eyebrow">NEW GROUP</span><h2 id="group-modal-title">Create a group folder</h2><p>A group keeps its people, saved media, and attendance sessions together.</p>
       <form id="group-form">
         <label class="field"><span>Group name</span><input name="name" required placeholder="e.g. Event Staff"></label>
-        <label class="field"><span>Description <small>Optional</small></span><input name="description" placeholder="What this group is used for"></label>
+        <label class="field"><span>Attendance purpose <small>Optional</small></span><input name="description" placeholder="e.g. Event staff check-in or team practice"></label>
         <div class="form-error" id="group-form-error"></div>
         <button class="btn primary full" type="submit">Create group</button>
       </form>
@@ -190,7 +191,7 @@
       <button class="modal-close" data-close="enrollment-modal" aria-label="Close"><svg><use href="#icon-x"/></svg></button>
       <div class="modal-progress"><span class="progress-step active" data-progress="details"><i>1</i>Details</span><b></b><span class="progress-step" data-progress="capture"><i>2</i>Face capture</span><b></b><span class="progress-step" data-progress="complete"><i>3</i>Complete</span></div>
       <div class="enrollment-view active" id="enrollment-details">
-        <span class="eyebrow">GUIDED ENROLLMENT</span><h2 id="enrollment-title">Create a person profile</h2><p>Choose a group and enter the person's details before collecting five secure face templates.</p>
+        <span class="eyebrow">GUIDED ENROLLMENT</span><h2 id="enrollment-title">Create a person profile</h2><p>Choose a group and enter the person's details. The camera will guide you through seven photos.</p>
         <form id="enrollment-form">
           <label class="field"><span>Group</span><select name="group_id" id="enrollment-group" required><option value="">Select a group</option></select></label>
           <div class="form-grid"><label class="field"><span>First name</span><input name="first_name" required autocomplete="given-name" placeholder="First name"></label><label class="field"><span>Last name</span><input name="last_name" required autocomplete="family-name" placeholder="Last name"></label></div>
@@ -206,25 +207,27 @@
           <div class="enrollment-camera">
             <video id="enrollment-video" playsinline muted></video><canvas id="enrollment-overlay"></canvas><canvas id="enrollment-canvas" class="capture-canvas"></canvas>
             <div class="pose-guide"><i></i><i></i><i></i><i></i><div class="guide-oval"></div><div class="direction-marker" id="direction-marker"></div></div>
-            <div class="enrollment-camera-status"><span class="status-pulse"></span><span id="enrollment-status">Allow camera access to begin</span></div>
+            <div class="enrollment-camera-status" role="status"><span class="status-pulse"></span><span id="enrollment-status">Allow camera access to begin</span></div>
           </div>
           <div class="capture-instructions">
             <span class="eyebrow">FACE CAPTURE</span><h2 id="pose-title">Look straight ahead</h2><p id="pose-instruction">Keep your face centered in the guide and hold still.</p>
             <div class="pose-list" id="pose-list">
-              <div class="pose-item active" data-pose="center"><span>01</span><strong>Center</strong><i></i></div>
+              <div class="pose-item active" data-pose="frontal_01"><span>01</span><strong>Front photo 1</strong><i></i></div>
               <div class="pose-item" data-pose="left"><span>02</span><strong>Look left</strong><i></i></div>
               <div class="pose-item" data-pose="right"><span>03</span><strong>Look right</strong><i></i></div>
               <div class="pose-item" data-pose="up"><span>04</span><strong>Look up</strong><i></i></div>
               <div class="pose-item" data-pose="down"><span>05</span><strong>Look down</strong><i></i></div>
+              <div class="pose-item" data-pose="frontal_02"><span>06</span><strong>Front photo 2</strong><i></i></div>
+              <div class="pose-item" data-pose="variation"><span>07</span><strong>Alternate angle</strong><i></i></div>
             </div>
             <div class="quality-strip"><div><span>LIGHT</span><b id="quality-light"></b></div><div><span>SHARPNESS</span><b id="quality-sharp"></b></div></div>
-            <button class="btn primary full" id="begin-capture">Begin guided capture</button>
+            <button class="btn primary full" id="begin-capture" disabled>Waiting for camera</button>
             <button class="text-button centered" id="cancel-enrollment">Cancel enrollment</button>
           </div>
         </div>
       </div>
       <div class="enrollment-view enrollment-complete" id="enrollment-complete">
-        <div class="complete-mark"><svg><use href="#icon-check"/></svg></div><span class="eyebrow">ENROLLMENT COMPLETE</span><h2>Person ready for recognition</h2><p id="complete-copy">Five face templates were securely saved on this device.</p><button class="btn primary" data-close="enrollment-modal">Return to group</button>
+        <div class="complete-mark"><svg><use href="#icon-check"/></svg></div><span class="eyebrow">ENROLLMENT COMPLETE</span><h2>Person ready for recognition</h2><p id="complete-copy">Seven face templates were saved on this device.</p><button class="btn primary" data-close="enrollment-modal">Return to group</button>
       </div>
     </div>
   </div>
@@ -234,8 +237,8 @@
       <button class="modal-close" data-close="session-modal" aria-label="Close"><svg><use href="#icon-x"/></svg></button>
       <span class="eyebrow">NEW SESSION</span><h2 id="session-modal-title">Create an attendance session</h2><p>Choose the group whose registered people should be recognized.</p>
       <form id="session-form">
-        <label class="field"><span>Group</span><select name="group_id" id="session-group" required><option value="">Select a group</option></select></label>
-        <label class="field"><span>Session title</span><input name="title" required placeholder="Weekly attendance"></label>
+        <label class="field"><span>Attendance group</span><select name="group_id" id="session-group" required><option value="">Select a group</option></select></label>
+        <label class="field"><span>What is this attendance for?</span><input name="title" required placeholder="e.g. Weekly team practice"></label>
         <div class="form-grid"><label class="field"><span>Reference <small>Optional</small></span><input name="course_code" placeholder="Event or activity code"></label><label class="field"><span>Location <small>Optional</small></span><input name="room" placeholder="Meeting room or venue"></label></div>
         <label class="field"><span>Date</span><input name="session_date" type="date" required></label>
         <div class="form-error" id="session-form-error"></div>
@@ -248,31 +251,14 @@
     <div class="modal review-modal" role="dialog" aria-modal="true" aria-labelledby="unknown-review-title">
       <button class="modal-close" data-close="unknown-review-modal" aria-label="Close"><svg><use href="#icon-x"/></svg></button>
       <span class="eyebrow">OPTIONAL REVIEW</span><h2 id="unknown-review-title">Review unknown identities</h2>
-      <p>Unknown faces never become attendance records automatically. Match, register, or ignore each temporary identity.</p>
+      <p>Match a face to an existing person, enroll them with the camera, or ignore the sighting.</p>
       <div class="unknown-review-list" id="unknown-review-list"></div>
       <button class="btn secondary" data-close="unknown-review-modal">Finish later</button>
     </div>
   </div>
 
-  <div class="modal-backdrop" id="unknown-register-modal" aria-hidden="true">
-    <div class="modal compact-modal" role="dialog" aria-modal="true" aria-labelledby="unknown-register-title">
-      <button class="modal-close" data-close="unknown-register-modal" aria-label="Close"><svg><use href="#icon-x"/></svg></button>
-      <span class="eyebrow">REGISTER FROM REVIEW</span><h2 id="unknown-register-title">Create a profile</h2>
-      <p>Registration is enabled only when at least three distinct, clear video frames were collected.</p>
-      <form id="unknown-register-form">
-        <input type="hidden" name="track_id">
-        <div class="form-grid"><label class="field"><span>First name</span><input name="first_name" required></label><label class="field"><span>Last name</span><input name="last_name" required></label></div>
-        <label class="field"><span>Member ID</span><input name="student_number" required></label>
-        <label class="field"><span>Email <small>Optional</small></span><input name="email" type="email"></label>
-        <label class="consent-box"><input name="consent" type="checkbox" required><span><strong>Biometric processing consent</strong><small>I confirm that this person agreed to local face-template storage.</small></span></label>
-        <label class="consent-box"><input name="mark_present" type="checkbox" checked><span><strong>Mark present in this session</strong><small>Otherwise, use the new profile only in future sessions.</small></span></label>
-        <div class="form-error" id="unknown-register-error"></div>
-        <button class="btn primary full" type="submit">Register profile</button>
-      </form>
-    </div>
-  </div>
-
   <div class="toast-region" id="toast-region" aria-live="polite"></div>
+  <script src="/attendance-motion.js" defer></script>
   <script src="/app.js" defer></script>
 </body>
 </html>
